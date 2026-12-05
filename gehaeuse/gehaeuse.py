@@ -11,13 +11,16 @@ Koordinaten (mm):
   Y  von der Druckerwand weg (Y = 0 ist die Wandfläche)
   Z  senkrecht, Z = 0 ist die Oberkante des schwarzen Sockels (Gehäuse schließt dort bündig ab)
   X = 0 / Z = socket_z ist die Mitte der USB-A-Buchse des Druckers.
+  Achtung: Diese Achsen bilden ein Linkssystem. build() spiegelt deshalb alle Teile am Ende
+  an der YZ-Ebene (siehe mirrored()); im FreeCAD-Dokument und in den STL zeigt X+ nach VORNE.
+  Von außen auf die rechte Druckerseite gesehen liegt die Hinterkante rechts (wie im Foto).
 
 Aufbau:
   Unterteil  Rückwand (liegt an der Druckerwand) + Seitenwände, Tasche für den gewinkelten
              USB-A-Stecker, Abstandshalter für den Pi, Dome für die Deckelschrauben,
              Bohrung für die RP-SMA-Antennenbuchse oben, Schlitz für die SD-Karte unten
   Klemme     Bügel, der den USB-A-Stecker von hinten in die Tasche drückt (2× M2)
-  Deckel     Außenseite mit Lüftungsschlitzen (4× M2)
+  Deckel     Außenseite mit Lüftungsschlitzen und drei 3-mm-Status-LEDs (4× M2)
 
 Der USB-A-Stecker wird am Absatz zwischen Metallhülse und Umspritzung gehalten: Die Hülse
 ragt durch eine Öffnung in der dünnen Lippe der Rückwand, die Umspritzung liegt dahinter
@@ -63,7 +66,9 @@ P = dict(
     pi_z_top=-7.5,       # obere Platinenkante (SD-Karte unten)
     pi_w=30.0,
     pi_l=65.0,
-    pi_t=1.4,
+    pi_t=1.6,            # Platinendicke laut STEP-Modell
+    # vereinfachtes STEP-Modell des Pi (neben diesem Skript); fehlt es, wird ein Quader gezeichnet
+    pi_step="Raspberry Pi Zero 2 W (vereinfacht).step",
     pi_y=13.0,           # Platinenunterseite über der Druckerwand
     hole_inset=3.5,
     standoff_d=5.0,
@@ -86,6 +91,15 @@ P = dict(
     sma_y=12.0,
     sma_hole=6.5,
     sma_flat=5.9,        # Maß Abflachung bis gegenüberliegender Rand (0 = rund)
+
+    # --- Status-LEDs 3 mm im Deckel (von oben: rot, gelb, grün) ---
+    # neben dem Pi auf der Anschlussseite, unterhalb des Micro-USB-Steckers
+    led_x=22.0,
+    led_z=(-46.0, -53.0, -60.0),
+    led_hole=3.1,        # LED-Körper 3 mm
+    led_flange=3.9,      # Kragen der LED, liegt innen am Deckel an
+    holder_d=6.0,        # Haltehülse innen
+    holder_len=3.5,
 
     # --- Durchbrüche ---
     sd_slot_w=16.0,
@@ -231,6 +245,12 @@ def make_deckel(p):
     for x, z in boss_positions(p):
         rim = rim.cut(cyl_y(x, z, p["boss_d"] + 2 * c + 0.4, y0 - 3, y0 + 0.01))
     part = plate.fuse(rim)
+    # Haltehülsen für die LEDs (LED von innen einstecken, Kragen liegt am Deckel an)
+    for z in p["led_z"]:
+        part = part.fuse(cyl_y(p["led_x"], z, p["holder_d"], y0 - p["holder_len"], y0 + 0.01))
+    for z in p["led_z"]:
+        part = part.cut(cyl_y(p["led_x"], z, p["led_hole"], y0 - p["holder_len"] - 1, p["depth"] + 1))
+        part = part.cut(cyl_y(p["led_x"], z, p["led_flange"] + 2 * c, y0 - p["holder_len"] - 1, y0))
     for x, z in boss_positions(p):
         part = part.cut(cyl_y(x, z, p["screw_hole"], y0 - 4, p["depth"] + 1))
         part = part.cut(cyl_y(x, z, p["screw_head"], p["depth"] - p["screw_head_depth"], p["depth"] + 1))
@@ -245,16 +265,41 @@ def make_deckel(p):
     return part.removeSplitter()
 
 
+def pi_model(p):
+    """Pi Zero 2 W als Platzhalter: vereinfachtes STEP-Modell, sonst ein Quader mit Löchern.
+
+    Das STEP-Modell liegt in seinen eigenen Koordinaten: Platine in der XZ-Ebene, X = lange
+    Seite (SD-Karte bei X = −32,5), Z = kurze Seite (Buchsen bei Z = +15), Y = Dicke
+    (Unterseite Y = −0,8, Bauteile oben bei +Y). Hier liegt der Pi hochkant: SD-Karte unten,
+    Buchsen nach hinten (+X), Bauteile nach außen (+Y), Unterseite auf den Abstandshaltern.
+    Diese Zuordnung (X_param = Z_step, Y_param = Y_step, Z_param = X_step) ist eine Spiegelung –
+    passend zu den gespiegelten Parameter-Koordinaten (siehe mirrored()). Umgesetzt als echte
+    Drehung plus Spiegelung, weil Part keine Matrix mit negativer Determinante transformiert.
+    """
+    path = os.path.join(HERE, p["pi_step"]) if p.get("pi_step") else ""
+    xc = p["pi_x0"] + p["pi_w"] / 2
+    zc = p["pi_z_top"] - p["pi_l"] / 2
+    if path and os.path.isfile(path):
+        shape = Part.read(path)
+        # Drehung: x' = −Z, y' = Y, z' = X; danach Spiegelung x' → −x' ergibt x = Z, y = Y, z = X
+        # transformShape statt transformGeometry: Letzteres macht alle Flächen zu B-Splines
+        shape.transformShape(App.Matrix(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1))
+        shape = shape.mirror(App.Vector(0, 0, 0), App.Vector(1, 0, 0))
+        shape.translate(App.Vector(xc, p["pi_y"] + 0.8, zc))
+        return shape
+    pcb = box(p["pi_x0"], p["pi_x0"] + p["pi_w"], p["pi_y"], p["pi_y"] + p["pi_t"],
+              p["pi_z_top"] - p["pi_l"], p["pi_z_top"])
+    for x, z in pi_holes(p):
+        pcb = pcb.cut(cyl_y(x, z, 2.75, p["pi_y"] - 1, p["pi_y"] + 3))
+    return pcb
+
+
 def make_dummies(p):
     """Platzhalter zur Kontrolle (werden nicht exportiert)."""
     d = {}
     d["Drucker_Wand"] = box(-70, 60, -3, 0, -90, 0)
     d["Drucker_Schalter"] = box(-36 - 7.5, -36 + 7.5, -1, 0.5, p["socket_z"] - 6, p["socket_z"] + 6)
-    pcb = box(p["pi_x0"], p["pi_x0"] + p["pi_w"], p["pi_y"], p["pi_y"] + p["pi_t"],
-              p["pi_z_top"] - p["pi_l"], p["pi_z_top"])
-    for x, z in pi_holes(p):
-        pcb = pcb.cut(cyl_y(x, z, 2.75, p["pi_y"] - 1, p["pi_y"] + 3))
-    d["Pi_Zero_2W"] = pcb
+    d["Pi_Zero_2W"] = pi_model(p)
     bx0, bx1, bz0, bz1 = block_box(p)
     sz = p["socket_z"]
     plug = box(bx0, bx1, p["lip"], p["lip"] + p["block_t"], bz0, bz1)
@@ -268,7 +313,31 @@ def make_dummies(p):
     sma = sma.fuse(cyl_z(p["sma_x"], p["sma_y"], 9.2, -p["wall"] - 2.5, -p["wall"]))
     d["RP_SMA_Buchse"] = sma
     d["Antenne"] = cyl_z(p["sma_x"], p["sma_y"], 10, 8, 108)
+    y0 = p["depth"] - p["lid"]
+    for name, z in zip(("LED_rot", "LED_gelb", "LED_gruen"), p["led_z"]):
+        led = cyl_y(p["led_x"], z, 3.0, y0, y0 + 4.3)          # Körper mit Kuppel (vereinfacht)
+        led = led.fuse(cyl_y(p["led_x"], z, 3.8, y0 - 1.0, y0))  # Kragen
+        d[name] = led
     return d
+
+
+DUMMY_COLORS = {
+    "Pi_Zero_2W": (0.1, 0.5, 0.25),
+    "LED_rot": (0.9, 0.1, 0.1),
+    "LED_gelb": (0.95, 0.8, 0.1),
+    "LED_gruen": (0.1, 0.8, 0.2),
+}
+
+
+def mirrored(shape):
+    """Spiegelt an der YZ-Ebene (X → −X).
+
+    Die Parameter rechnen mit X+ = hinten, Y+ = von der Wand weg, Z+ = oben. Das ist ein
+    LINKSsystem – FreeCAD rechnet rechtshändig. Ohne Spiegelung wäre das Teil spiegelverkehrt
+    (die erste Version war es: von außen lag die Hinterkante links statt rechts, die Box hätte
+    über den Schalter geragt). Im fertigen Modell zeigt X+ daher nach vorne.
+    """
+    return shape.mirror(App.Vector(0, 0, 0), App.Vector(1, 0, 0))
 
 
 def build(p=P, export=True):
@@ -277,9 +346,9 @@ def build(p=P, export=True):
     doc = App.newDocument(DOC_NAME)
 
     parts = {
-        "Unterteil": make_unterteil(p),
-        "Klemme": make_klemme(p),
-        "Deckel": make_deckel(p),
+        "Unterteil": mirrored(make_unterteil(p)),
+        "Klemme": mirrored(make_klemme(p)),
+        "Deckel": mirrored(make_deckel(p)),
     }
     colors = {"Unterteil": (0.2, 0.2, 0.22), "Klemme": (0.85, 0.45, 0.1), "Deckel": (0.3, 0.3, 0.33)}
     for name, shape in parts.items():
@@ -291,11 +360,13 @@ def build(p=P, export=True):
     grp = doc.addObject("App::DocumentObjectGroup", "Platzhalter")
     for name, shape in make_dummies(p).items():
         obj = doc.addObject("Part::Feature", name)
-        obj.Shape = shape
+        obj.Shape = mirrored(shape)
         grp.addObject(obj)
         if App.GuiUp:
             obj.ViewObject.Transparency = 70 if name.startswith("Drucker") else 40
-            obj.ViewObject.ShapeColor = (0.1, 0.5, 0.25) if name.startswith("Pi") else (0.7, 0.7, 0.7)
+            obj.ViewObject.ShapeColor = DUMMY_COLORS.get(name, (0.7, 0.7, 0.7))
+            if name.startswith("LED"):
+                obj.ViewObject.Transparency = 0
 
     doc.recompute()
     report = {name: (shape.isValid(), round(shape.Volume, 1)) for name, shape in parts.items()}

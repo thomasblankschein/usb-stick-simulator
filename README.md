@@ -75,14 +75,22 @@ Funkzulassung erlöschen.
 
 Aufsteckgehäuse, das nur vom USB-A-Stecker in der Buchse des Druckers gehalten wird, flach an der
 Seitenwand liegt und oben bündig mit dem schwarzen Sockel abschließt. Außenmaße 48 × 80 × 24 mm
-(B × H × T), Pi hochkant, Antenne oben.
+(B × H × T), Pi hochkant, Antenne oben, drei Status-LEDs im Deckel. Von außen gesehen liegt der
+Schalter des Druckers links neben dem Gehäuse, Antenne und LEDs sitzen auf der hinteren Seite.
 
 - [`gehaeuse/gehaeuse.py`](gehaeuse/gehaeuse.py): parametrisches FreeCAD-Makro, alle Maße
   stehen oben im Dictionary `P`. Ausführen erzeugt das Modell neu, speichert
   `gehaeuse_usb_stick.FCStd` und exportiert die STL-Dateien.
 - [`gehaeuse/stl/`](gehaeuse/stl): `Unterteil.stl`, `Deckel.stl`, `Klemme.stl`
-- Im FreeCAD-Dokument zeigt die Gruppe „Platzhalter“ Druckerwand, Schalter, Pi, Stecker und
-  Antenne zur Kontrolle (wird nicht exportiert).
+- Im FreeCAD-Dokument zeigt die Gruppe „Platzhalter“ Druckerwand, Schalter, Pi, Stecker,
+  Antenne und LEDs zur Kontrolle (wird nicht exportiert).
+- Als Pi-Platzhalter dient `gehaeuse/Raspberry Pi Zero 2 W (vereinfacht).step`, falls vorhanden
+  (Parameter `pi_step`), sonst ein Quader mit den Montagelöchern. Die vereinfachte Fassung ist aus
+  einem 13-MB-Modell abgeleitet: Platine mit allen Löchern unverändert, Buchsen und SD-Slot als
+  Hüllkörper mit Steckeröffnungen (höchstens 0,05 mm Abweichung der Außenmaße), SMD-Teile als
+  Quader – 1,2 MB.
+- Die STL-Dateien aus Commit `2900e94` (erste Version) waren **spiegelverkehrt** und dürfen nicht
+  gedruckt werden; ab der Version mit den LEDs stimmt die Lage.
 
 **Halt des USB-A-Steckers:** Die Metallhülse ragt durch eine Öffnung in einer 1 mm dünnen Lippe
 der Rückwand, die Umspritzung liegt dahinter in einer Tasche. Beim Abziehen nimmt die Lippe den
@@ -99,6 +107,7 @@ Harzdruck unkritisch) oder auf 0 setzen und den Stecker zusätzlich einkleben.
 | 4× Schraube M2,5 × 5, selbstschneidend | Pi auf die Abstandshalter |
 | 2× Schraube M2 × 6, selbstschneidend | Klemme |
 | 4× Schraube M2 × 8, selbstschneidend | Deckel |
+| 3 LEDs 3 mm (rot, gelb, grün) mit Vorwiderständen, Litze | siehe [Status-LEDs](#status-leds) |
 
 **Vor dem Druck nachmessen** und in `P` anpassen. Diese Werte sind aus dem Foto geschätzt bzw.
 Standardwerte:
@@ -106,21 +115,48 @@ Standardwerte:
 | Parameter | Wert | Was |
 |---|---|---|
 | `socket_z` | −17 mm | Buchsenmitte unter der Sockel-Oberkante |
-| `x_min` / `x_max` | −18 / +30 mm | Gehäusekanten relativ zur Buchsenmitte; Schalter ca. 36 mm davor, Hinterkante ca. 55 mm dahinter |
+| `x_min` / `x_max` | −18 / +30 mm | Gehäusekanten relativ zur Buchsenmitte (+ = nach hinten); Schalter ca. 36 mm davor, Hinterkante ca. 55 mm dahinter |
 | `shell_w`, `shell_h`, `shell_len` | 12 × 4,5 × 12 mm | Metallhülse des A-Steckers |
 | `block_w`, `block_l`, `block_t`, `block_above` | 16 × 20 × 9 mm, 6 mm | Umspritzung des Winkelsteckers |
 | `sma_hole`, `sma_flat` | 6,5 / 5,9 mm | Einbaubuchse |
 
 **Montage:** Stecker von innen in die Tasche legen, Klemme verschrauben → Pi aufschrauben →
 Micro-USB-Winkelstecker in die Datenbuchse („USB“) → Antennenbuchse oben einsetzen, Pigtail auf
-die U.FL-Buchse → Kabel einlegen, Deckel verschrauben. Die SD-Karte ist durch den Schlitz unten
-mit einer Pinzette erreichbar.
+die U.FL-Buchse → LEDs von innen in die Hülsen im Deckel stecken (Kragen liegt innen an, mit einem
+Tropfen Heißkleber sichern) und anschließen → Kabel einlegen, Deckel verschrauben. Die SD-Karte
+ist durch den Schlitz unten mit einer Pinzette erreichbar.
 
 **Druck:** Unterteil mit der Rückwand nach unten, Deckel mit der Außenseite nach unten, Klemme
 flach. Auf dem Photon mit zähem Harz (Standardharz ist für Schraubdome zu spröde), per FDM in
 PETG oder ASA. Kein Harz oder Filament mit Metall- oder Carbonanteil (WLAN).
 
 Nicht verifiziert: Das Gehäuse ist noch nicht gedruckt und nicht am Drucker anprobiert.
+
+### Status-LEDs
+
+| LED | Bedeutung | Anschluss |
+|---|---|---|
+| Rot | Stromversorgung aktiv | Pin 1 (3,3 V) → 470 Ω → LED → GND (Pin 6), ohne Software |
+| Gelb | WLAN verbunden | GPIO17 (Pin 11) → 470 Ω → LED → GND (Pin 9) |
+| Grün | Simulator läuft; **blinkt**, wenn die letzte Übernahme fehlgeschlagen ist | GPIO27 (Pin 13) → 470 Ω → LED → GND (Pin 14) |
+
+Pin-Nummern = Stiftleiste des Pi (Pin 1 ist die eckige Lötöse). Bei der LED ist das lange Bein
+die Anode (+), es zeigt zum Widerstand bzw. GPIO. 470 Ω ergeben etwa 2–3 mA – bei normalen
+3-mm-LEDs gut sichtbar und weit unter der Belastungsgrenze der GPIOs. Für die grüne LED eine
+„klassische“ grüne (ca. 2,1 V, 565–570 nm) nehmen: Reingrüne/blaugrüne LEDs brauchen etwa 3 V und
+leuchten an 3,3 V kaum (dann 100 Ω).
+
+Gelb und Grün schaltet der eigene Dienst `usb-stick-leds` (getrennt vom Simulator, damit Gelb das
+WLAN auch anzeigt, wenn der Simulator steht). Er fragt jede Sekunde ab:
+
+- **Gelb:** `/sys/class/net/wlan0/operstate` ist `up` (mit dem Access Point verbunden)
+- **Grün:** `/health` des Simulators antwortet; steht `/api/status` auf Phase `error`, blinkt Grün
+
+Geschaltet wird mit `pinctrl` (Raspberry Pi OS ab Bookworm). `install.sh` richtet den Dienst ein
+und startet ihn neu – anders als der Simulator darf er jederzeit neu starten. GPIOs ändern oder
+eine LED weglassen: `USBSTICK_LED_WLAN_GPIO` / `USBSTICK_LED_RUN_GPIO` in
+`/etc/usb-stick-simulator.env` (`off` = keine LED), danach `sudo systemctl restart usb-stick-leds`.
+Log: `journalctl -u usb-stick-leds -f`.
 
 ## Pi einrichten (Raspberry Pi Imager)
 
@@ -381,8 +417,10 @@ usbstick/
   image.py      FAT32-Image bauen und prüfen (mkfs.vfat, mcopy, mdir), Manifest
   gadget.py     ConfigfsGadget (Kernel, Loop-Gerät, Lesezähler), FakeGadget
   manager.py    Ablauf: Änderungen → Image bauen → auf Leerlauf warten → tauschen
+  leds.py       Status-LEDs (eigener Dienst): gelb = WLAN, grün = Simulator läuft
   server.py     HTTP-Server und API (http.server)
   web/index.html  Oberfläche
-deploy/         install.sh, systemd-Unit, Beispielkonfiguration
+deploy/         install.sh, enable-dwc2.sh, systemd-Units (Simulator, LEDs), Beispielkonfiguration
+gehaeuse/       FreeCAD-Makro, Modell und STL des Aufsteckgehäuses
 tests/          unittest
 ```

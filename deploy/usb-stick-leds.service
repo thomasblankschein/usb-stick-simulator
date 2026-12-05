@@ -1,0 +1,16 @@
+[Unit]
+Description=USB-Stick-Simulator: Status-LEDs (gelb = WLAN, grün = Simulator)
+After=local-fs.target network.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/usb-stick-simulator.env
+WorkingDirectory=/opt/usb-stick-simulator
+ExecStart=/usr/bin/python3 -m usbstick.leds
+# Auch nach einem Absturz beide LEDs ausschalten
+ExecStopPost=/usr/bin/python3 -m usbstick.leds --off
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

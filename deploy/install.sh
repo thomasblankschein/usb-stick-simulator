@@ -43,10 +43,16 @@ else
     echo "    Konfiguration vorhanden, unverändert: $ENV_FILE"
 fi
 
-echo "==> systemd-Dienst"
+echo "==> systemd-Dienste"
 cp "$SRC/deploy/usb-stick-simulator.service" "$UNIT"
+cp "$SRC/deploy/usb-stick-leds.service" /etc/systemd/system/usb-stick-leds.service
 systemctl daemon-reload
-systemctl enable usb-stick-simulator.service
+systemctl enable usb-stick-simulator.service usb-stick-leds.service
+# Die LEDs dürfen jederzeit neu starten (der Simulator nicht – laufender Druck!)
+systemctl restart usb-stick-leds.service || true
+if ! command -v pinctrl >/dev/null 2>&1; then
+    echo "    WARNUNG: pinctrl fehlt – Status-LEDs bleiben aus (Raspberry Pi OS ab Bookworm nötig)" >&2
+fi
 
 echo
 echo "Fertig. Jetzt neu starten:  sudo reboot"
