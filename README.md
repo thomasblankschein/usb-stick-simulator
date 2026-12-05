@@ -86,7 +86,8 @@ Schalter des Druckers links neben dem Gehäuse, Antenne und LEDs sitzen auf der 
   Antenne und LEDs zur Kontrolle (wird nicht exportiert).
 - Als Pi-Platzhalter dient `gehaeuse/Raspberry Pi Zero 2 W (vereinfacht).step`, falls vorhanden
   (Parameter `pi_step`), sonst ein Quader mit den Montagelöchern. Die vereinfachte Fassung ist aus
-  einem 13-MB-Modell abgeleitet: Platine mit allen Löchern unverändert, Buchsen und SD-Slot als
+  dem Originalmodell `gehaeuse/Raspberry Pi Zero 2 W.STEP` (13 MB, Quelle:
+  [GrabCAD – Raspberry Pi Zero 2 W](https://grabcad.com/library/raspberry-pi-zero-2-w-1)) abgeleitet: Platine mit allen Löchern unverändert, Buchsen und SD-Slot als
   Hüllkörper mit Steckeröffnungen (höchstens 0,05 mm Abweichung der Außenmaße), SMD-Teile als
   Quader – 1,2 MB.
 - Die STL-Dateien aus Commit `2900e94` (erste Version) waren **spiegelverkehrt** und dürfen nicht
