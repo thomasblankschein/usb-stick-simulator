@@ -16,15 +16,20 @@ Koordinaten (mm):
   Von außen auf die rechte Druckerseite gesehen liegt die Hinterkante rechts (wie im Foto).
 
 Aufbau:
-  Unterteil  Rückwand (liegt an der Druckerwand) + Seitenwände, Tasche für den gewinkelten
-             USB-A-Stecker, Abstandshalter für den Pi, Dome für die Deckelschrauben,
+  Unterteil  Rückwand (liegt an der Druckerwand) + Seitenwände, Käfig für den USB-Winkeladapter,
+             Abstandshalter für den Pi, Dome für die Deckelschrauben,
              Bohrung für die RP-SMA-Antennenbuchse oben, Schlitz für die SD-Karte unten
-  Klemme     Bügel, der den USB-A-Stecker von hinten in die Tasche drückt (2× M2)
+  Klemme     Bügel, der den Adapter von hinten gegen die Rückwand drückt (2× M2)
   Deckel     Außenseite mit Lüftungsschlitzen und drei 3-mm-Status-LEDs (4× M2)
 
-Der USB-A-Stecker wird am Absatz zwischen Metallhülse und Umspritzung gehalten: Die Hülse
-ragt durch eine Öffnung in der dünnen Lippe der Rückwand, die Umspritzung liegt dahinter
-(Abziehen), die Klemme drückt von hinten (Aufstecken).
+Verbindung zum Drucker: 90°-Adapter USB-A-Stecker → USB-A-Buchse. Der Stecker steckt in der
+Druckerbuchse, der Körper liegt in Steckrichtung (von der Wand weg), der Buchsenturm zeigt nach
+unten. Von unten steckt ein kurzes Kabel mit geraden Steckern (USB-A → Micro-USB) im Turm; es
+läuft hinter dem Pi zu dessen Datenbuchse. Der Pi liegt vor dem Adapter.
+
+Halt: Der Stecker des Adapters ragt durch eine Öffnung in der dünnen Lippe der Rückwand, die
+Stirnseite des Körpers liegt dahinter (Abziehen); ein Käfig führt den Körper seitlich und oben,
+die Klemme drückt auf seine Rückseite (Aufstecken).
 
 Alle Maße mit „GESCHÄTZT“ stammen aus einem Foto bzw. aus Standardwerten und müssen vor
 dem Druck am echten Teil nachgemessen werden.
@@ -44,22 +49,37 @@ P = dict(
 
     # --- Außenmaße relativ zur Buchsenmitte (X) bzw. Sockel-Oberkante (Z) ---
     x_min=-18.0,         # vordere Außenkante   (Abstand zum Schalter beachten, GESCHÄTZT)
-    x_max=30.0,          # hintere Außenkante   (Hinterkante Drucker ca. +55, GESCHÄTZT)
+    x_max=46.0,          # hintere Außenkante   (Hinterkante Drucker ca. +55, GESCHÄTZT)
     z_min=-80.0,         # Unterkante
-    depth=24.0,          # Gesamttiefe inkl. Deckel
+    depth=30.0,          # Gesamttiefe inkl. Deckel
     edge_r=1.5,          # Kantenrundung außen (0 = keine)
 
     # --- Buchse am Drucker ---
     socket_z=-17.0,      # Buchsenmitte unter der Sockel-Oberkante (GESCHÄTZT aus Foto)
 
-    # --- USB-A-Stecker, 90° gewinkelt, Kabel nach unten (Standardwerte, GESCHÄTZT) ---
-    shell_w=12.0,        # Metallhülse Breite
-    shell_h=4.5,         # Metallhülse Höhe
-    shell_len=12.0,      # Metallhülse Länge (steckt in der Buchse)
-    block_w=16.0,        # Umspritzung Breite (X)
-    block_l=20.0,        # Umspritzung Länge in Kabelrichtung (Z)
-    block_t=9.0,         # Umspritzung Dicke (Y)
-    block_above=6.0,     # Umspritzung oberhalb der Hülsenmitte
+    # --- USB-Winkeladapter A-Stecker → A-Buchse, 90°, Buchse nach unten ---
+    # Maße aus Fotos mit Lineal (ref/USB-Winkeladapter_*.JPEG), Normmaße als Maßstab – GESCHÄTZT
+    shell_w=12.0,        # Stecker: Metallhülse Breite (Norm)
+    shell_h=4.5,         # Stecker: Metallhülse Höhe (Norm)
+    shell_len=12.0,      # Stecker: Länge, steckt in der Druckerbuchse
+    adapter_l=16.2,      # Körper: Länge in Steckrichtung (Y), ohne Stecker
+    adapter_w=16.8,      # Körper: Breite (X)
+    adapter_h=6.0,       # Körper: Höhe (Z), mittig zum Stecker
+    tower_l=10.0,        # Buchsenturm: Länge in Steckrichtung (Y)
+    tower_w=16.0,        # Buchsenturm: Breite (X)
+    tower_h=9.0,         # Buchsenturm: ragt so weit unter den Körper
+    tower_offset=0.5,    # Buchsenturm: Abstand vom hinteren Körperende
+    socket_open_w=12.5,  # Öffnung der A-Buchse (Norm)
+    socket_open_h=5.12,
+    socket_open_depth=12.0,
+
+    # --- Kabel A → Micro-USB mit geraden Steckern (Standardwerte, GESCHÄTZT) ---
+    cable_a_w=16.0,      # Umspritzung A-Stecker Breite (X)
+    cable_a_t=8.0,       # Umspritzung A-Stecker Dicke (Y)
+    cable_a_len=25.0,    # Umspritzung A-Stecker Länge (ragt unter den Turm)
+    micro_w=10.5,        # Umspritzung Micro-USB-Stecker Breite (entlang der Platinenkante)
+    micro_t=7.0,         # Umspritzung Micro-USB-Stecker Dicke
+    micro_len=20.0,      # Umspritzung Micro-USB-Stecker Länge (ragt über die Platinenkante)
 
     # --- Raspberry Pi Zero 2 W (65 × 30 mm, Löcher 58 × 23 mm, M2.5) ---
     pi_x0=-15.0,         # vordere Platinenkante (Anschlussseite zeigt nach hinten, +X)
@@ -69,7 +89,7 @@ P = dict(
     pi_t=1.6,            # Platinendicke laut STEP-Modell
     # vereinfachtes STEP-Modell des Pi (neben diesem Skript); fehlt es, wird ein Quader gezeichnet
     pi_step="Raspberry Pi Zero 2 W (vereinfacht).step",
-    pi_y=13.0,           # Platinenunterseite über der Druckerwand
+    pi_y=20.5,           # Platinenunterseite über der Druckerwand (vor Adapter und Klemme)
     hole_inset=3.5,
     standoff_d=5.0,
     standoff_hole=2.2,   # Vorbohrung für M2.5 selbstschneidend
@@ -86,11 +106,34 @@ P = dict(
     screw_head=4.2,      # Senkung für Schraubenkopf
     screw_head_depth=1.0,
 
-    # --- RP-SMA-Einbaubuchse (1/4"-36 UNS, Standardwerte, GESCHÄTZT) ---
-    sma_x=18.0,
-    sma_y=12.0,
+    # --- RP-SMA-Einbaubuchse in der hinteren Seitenwand, unten ---
+    # (von vorne/außen gesehen rechts unten; 1/4"-36 UNS, Normmaße, GESCHÄTZT)
+    sma_y=15.0,          # Lage in der Tiefe
+    sma_z=-64.0,         # Höhe (oberhalb des unteren Deckeldoms)
     sma_hole=6.5,
     sma_flat=5.9,        # Maß Abflachung bis gegenüberliegender Rand (0 = rund)
+    sma_thread_len=10.0, # Gewinde ab Innenseite der Wand
+    sma_hex=8.0,         # Schlüsselweite Bund und Mutter
+    sma_hex_t=2.0,
+
+    # --- Antenne mit Knickgelenk (Fotos ref/Antenne_*.JPEG, Maße entlang der Achse ab Anschluss) ---
+    ant_conn_d=13.2,     # Rändelmutter + Anschlussstück
+    ant_conn_len=26.8,
+    ant_pivot=31.0,      # Gelenkachse
+    ant_knuckle_d=11.7,
+    ant_knuckle_end=41.1,
+    ant_barrel_d=13.2,   # Schaft unter dem Paddel
+    ant_blade_start=66.0,
+    ant_len=165.0,       # Gesamtlänge gestreckt
+    ant_blade_w=17.7,
+    ant_blade_t=9.0,     # Paddeldicke (nicht fotografiert, GESCHÄTZT)
+    ant_engage=6.0,      # so weit schraubt die Antenne auf das Gewinde
+    ant_angle=90.0,      # Knickwinkel: 0 = gestreckt nach hinten, 90 = Paddel senkrecht nach oben
+
+    # --- Pigtail U.FL → RP-SMA ---
+    pigtail_len=150.0,
+    pigtail_d=1.13,
+    ufl_below_usb=7.0,   # U.FL-Buchse (Umbau) unterhalb der Micro-USB-Datenbuchse, an der Platinenkante
 
     # --- Status-LEDs 3 mm im Deckel (von oben: rot, gelb, grün) ---
     # neben dem Pi auf der Anschlussseite, unterhalb des Micro-USB-Steckers
@@ -124,6 +167,20 @@ def cyl_z(x, y, d, z0, z1):
     return Part.makeCylinder(d / 2, z1 - z0, App.Vector(x, y, z0), App.Vector(0, 0, 1))
 
 
+def cyl_x(y, z, d, x0, x1):
+    return Part.makeCylinder(d / 2, x1 - x0, App.Vector(x0, y, z), App.Vector(1, 0, 0))
+
+
+def hex_x(y, z, af, x0, x1):
+    """Sechskant (Schlüsselweite af) entlang X."""
+    import math
+    r = af / math.sqrt(3)
+    pts = [App.Vector(x0, y + r * math.cos(math.radians(a)), z + r * math.sin(math.radians(a)))
+           for a in range(0, 360, 60)]
+    face = Part.Face(Part.makePolygon(pts + [pts[0]]))
+    return face.extrude(App.Vector(x1 - x0, 0, 0))
+
+
 def fuse(shapes):
     result = shapes[0]
     for s in shapes[1:]:
@@ -142,17 +199,29 @@ def boss_positions(p):
     return [(x, z) for x in (p["x_min"] + off, p["x_max"] - off) for z in (-off, p["z_min"] + off)]
 
 
-def block_box(p):
-    """Lage der Stecker-Umspritzung: (x0, x1, z0, z1)."""
-    top = p["socket_z"] + p["block_above"]
-    return (-p["block_w"] / 2, p["block_w"] / 2, top - p["block_l"], top)
+def adapter_body(p):
+    """Körper des Winkeladapters: (x0, x1, y0, y1, z0, z1). Stirnseite liegt an der Lippe."""
+    sz = p["socket_z"]
+    return (-p["adapter_w"] / 2, p["adapter_w"] / 2, p["lip"], p["lip"] + p["adapter_l"],
+            sz - p["adapter_h"] / 2, sz + p["adapter_h"] / 2)
+
+
+def adapter_tower(p):
+    """Buchsenturm unter dem Körper: (x0, x1, y0, y1, z0, z1); Öffnung unten (z0)."""
+    bx0, bx1, by0, by1, bz0, bz1 = adapter_body(p)
+    y1 = by1 - p["tower_offset"]
+    return (-p["tower_w"] / 2, p["tower_w"] / 2, y1 - p["tower_l"], y1, bz0 - p["tower_h"], bz0)
 
 
 def post_positions(p):
-    bx0, bx1, bz0, bz1 = block_box(p)
-    zc = (bz0 + bz1) / 2
-    off = p["block_w"] / 2 + p["clr"] + p["post_d"] / 2 + 0.2
-    return [(-off, zc), (off, zc)]
+    off = p["adapter_w"] / 2 + p["clr"] + p["post_d"] / 2 + 0.2
+    return [(-off, p["socket_z"]), (off, p["socket_z"])]
+
+
+def micro_port(p):
+    """Mitte der Micro-USB-Datenbuchse des Pi: (x Platinenkante, y, z)."""
+    port_z = p["pi_z_top"] - p["pi_l"] + 41.4   # 41,4 mm vom SD-Ende
+    return p["pi_x0"] + p["pi_w"], p["pi_y"] + p["pi_t"] + 1.35, port_z
 
 
 def make_unterteil(p):
@@ -166,18 +235,17 @@ def make_unterteil(p):
     inner = box(p["x_min"] + w, p["x_max"] - w, w, y_top + 1, p["z_min"] + w, -w)
     shell = outer.cut(inner)
 
-    bx0, bx1, bz0, bz1 = block_box(p)
-    block_y1 = p["lip"] + p["block_t"]
+    bx0, bx1, by0, by1, bz0, bz1 = adapter_body(p)
     adds = []
 
-    # Käfig um die Umspritzung (links, rechts, oben; unten offen für das Kabel)
+    # Käfig um den Adapterkörper (links, rechts, oben; unten frei für Buchsenturm und Kabel)
     cw = 1.6
-    adds.append(box(bx0 - c - cw, bx0 - c, w, block_y1, bz0 - c, bz1 + c + cw))
-    adds.append(box(bx1 + c, bx1 + c + cw, w, block_y1, bz0 - c, bz1 + c + cw))
-    adds.append(box(bx0 - c - cw, bx1 + c + cw, w, block_y1, bz1 + c, bz1 + c + cw))
-    # Säulen für die Klemme
+    adds.append(box(bx0 - c - cw, bx0 - c, w, by1, bz0 - c, bz1 + c + cw))
+    adds.append(box(bx1 + c, bx1 + c + cw, w, by1, bz0 - c, bz1 + c + cw))
+    adds.append(box(bx0 - c - cw, bx1 + c + cw, w, by1, bz1 + c, bz1 + c + cw))
+    # Säulen für die Klemme, bis zur Rückseite des Körpers
     for x, z in post_positions(p):
-        adds.append(cyl_y(x, z, p["post_d"], w, block_y1))
+        adds.append(cyl_y(x, z, p["post_d"], w, by1))
     # Abstandshalter für den Pi
     for x, z in pi_holes(p):
         adds.append(cyl_y(x, z, p["standoff_d"], w, p["pi_y"]))
@@ -188,25 +256,26 @@ def make_unterteil(p):
     part = fuse([shell] + adds)
 
     cuts = []
-    # Tasche für die Umspritzung in der Rückwand (bis auf die Lippe)
+    # Tasche für die Stirnseite des Adapterkörpers in der Rückwand (bis auf die Lippe)
     cuts.append(box(bx0 - c, bx1 + c, p["lip"], w + 0.01, bz0 - c, bz1 + c))
-    # Öffnung für die Metallhülse durch die Lippe
+    # Öffnung für den Stecker durch die Lippe
     sz = p["socket_z"]
     cuts.append(box(-p["shell_w"] / 2 - c, p["shell_w"] / 2 + c, -1, p["lip"] + 0.01,
                     sz - p["shell_h"] / 2 - c, sz + p["shell_h"] / 2 + c))
     # Bohrungen
     for x, z in post_positions(p):
-        cuts.append(cyl_y(x, z, p["post_hole"], w, block_y1 + 1))
+        cuts.append(cyl_y(x, z, p["post_hole"], w, by1 + 1))
     for x, z in pi_holes(p):
         cuts.append(cyl_y(x, z, p["standoff_hole"], w, p["pi_y"] + 1))
     for x, z in boss_positions(p):
         cuts.append(cyl_y(x, z, p["boss_hole"], w, y_top + 1))
-    # RP-SMA-Buchse in der Oberseite (D-Loch)
-    hole = cyl_z(p["sma_x"], p["sma_y"], p["sma_hole"], -w - 1, 1)
+    # RP-SMA-Buchse in der hinteren Seitenwand, unten (D-Loch, Abflachung oben)
+    hole = cyl_x(p["sma_y"], p["sma_z"], p["sma_hole"], p["x_max"] - w - 1, p["x_max"] + 1)
     if p["sma_flat"] > 0:
         r = p["sma_hole"] / 2
-        flat_x = p["sma_x"] - r + p["sma_flat"]
-        hole = hole.common(box(p["sma_x"] - r - 1, flat_x, p["sma_y"] - r - 1, p["sma_y"] + r + 1, -w - 2, 2))
+        flat_z = p["sma_z"] - r + p["sma_flat"]
+        hole = hole.common(box(p["x_max"] - w - 2, p["x_max"] + 2, p["sma_y"] - r - 1, p["sma_y"] + r + 1,
+                               p["sma_z"] - r - 1, flat_z))
     cuts.append(hole)
     # Schlitz für die SD-Karte in der Unterseite
     xc = p["pi_x0"] + p["pi_w"] / 2
@@ -219,12 +288,12 @@ def make_unterteil(p):
 
 
 def make_klemme(p):
-    bx0, bx1, bz0, bz1 = block_box(p)
-    y0 = p["lip"] + p["block_t"]
+    """Bügel auf der Rückseite des Adapterkörpers, auf die beiden Säulen geschraubt."""
+    bx0, bx1, by0, y0, bz0, bz1 = adapter_body(p)
     posts = post_positions(p)
     zc = posts[0][1]
     half = abs(posts[0][0]) + p["post_d"] / 2
-    plate = box(-half, half, y0, y0 + p["clamp_t"], zc - 5, zc + 5)
+    plate = box(-half, half, y0, y0 + p["clamp_t"], zc - 3, zc + 3)
     for x, z in posts:
         plate = plate.cut(cyl_y(x, z, p["screw_hole"], y0 - 1, y0 + p["clamp_t"] + 1))
     return plate.removeSplitter()
@@ -294,25 +363,119 @@ def pi_model(p):
     return pcb
 
 
+def sma_bulkhead(p):
+    """RP-SMA-Einbaubuchse mit Pigtail-Ende; liefert (Form, Punkt wo das Kabel austritt)."""
+    y, z = p["sma_y"], p["sma_z"]
+    wall_in = p["x_max"] - p["wall"]
+    hx, ht = p["sma_hex"], p["sma_hex_t"]
+    parts = [
+        hex_x(y, z, hx, wall_in - ht, wall_in),                        # Bund innen
+        cyl_x(y, z, 6.35, wall_in, wall_in + p["sma_thread_len"]),     # Gewinde durch die Wand
+        hex_x(y, z, hx, p["x_max"], p["x_max"] + ht),                  # Mutter außen
+        cyl_x(y, z, 5.0, wall_in - ht - 5.0, wall_in - ht),            # Lötanschluss
+        cyl_x(y, z, 3.0, wall_in - ht - 20.0, wall_in - ht - 5.0),     # Schrumpfschlauch
+    ]
+    return fuse(parts), App.Vector(wall_in - ht - 20.0, y, z)
+
+
+def antenna(p):
+    """Paddelantenne mit Knickgelenk, auf die Buchse geschraubt (Achse entlang +X)."""
+    y, z = p["sma_y"], p["sma_z"]
+    x0 = p["x_max"] - p["wall"] + p["sma_thread_len"] - p["ant_engage"]   # Stirnseite der Rändelmutter
+    pivot = x0 + p["ant_pivot"]
+    lower = cyl_x(y, z, p["ant_conn_d"], x0, x0 + p["ant_conn_len"])
+    lower = lower.fuse(cyl_x(y, z, p["ant_knuckle_d"], x0 + p["ant_conn_len"], pivot))
+    w, t = p["ant_blade_w"], p["ant_blade_t"]
+    tip_c = x0 + p["ant_len"] - w / 2
+    upper = fuse([
+        cyl_x(y, z, p["ant_knuckle_d"], pivot, x0 + p["ant_knuckle_end"]),
+        cyl_x(y, z, p["ant_barrel_d"], x0 + p["ant_knuckle_end"], x0 + p["ant_blade_start"]),
+        box(x0 + p["ant_blade_start"], tip_c, y - t / 2, y + t / 2, z - w / 2, z + w / 2),
+        cyl_y(tip_c, z, w, y - t / 2, y + t / 2),                     # runde Spitze
+    ])
+    # Gelenkachse quer zur Wand (Y): Paddel klappt in der XZ-Ebene nach oben
+    upper.rotate(App.Vector(pivot, y, z), App.Vector(0, 1, 0), -p["ant_angle"])
+    return lower.fuse(upper)
+
+
+def pigtail(p, end):
+    """U.FL-Stecker am Pi und 15-cm-Kabel als Schlaufe hinter dem Pi bis zur Einbaubuchse.
+
+    Die Schlaufe (Wendel, zwei Windungen) wird im Radius so angepasst, dass das Kabel genau
+    pigtail_len lang ist.
+    """
+    import math
+    x_edge, py, pz = micro_port(p)
+    ufl_x, ufl_z = x_edge - 2.5, pz - p["ufl_below_usb"]
+    ufl_y0 = p["pi_y"] + p["pi_t"]
+    ufl = box(ufl_x - 1.5, ufl_x + 1.5, ufl_y0, ufl_y0 + 2.5, ufl_z - 1.5, ufl_z + 1.5)
+    start = App.Vector(ufl_x, ufl_y0 + 1.3, ufl_z)
+    cx, cz, y0, pitch, turns = 32.0, -52.0, 6.0, 2.0, 2
+
+    def points(r):
+        pts = [start, App.Vector(ufl_x + 4, start.y, ufl_z - 1), App.Vector(19, 20, ufl_z - 3),
+               App.Vector(cx - 4, 12, cz + r + 1)]
+        n = 24 * turns
+        for i in range(n + 1):
+            a = 2 * math.pi * turns * i / n
+            pts.append(App.Vector(cx + r * math.sin(a), y0 + pitch * turns * i / n, cz + r * math.cos(a)))
+        pts += [App.Vector(end.x - 2, end.y - 2, end.z + 4), App.Vector(end.x - 0.5, end.y, end.z), end]
+        return pts
+
+    def curve(r):
+        bs = Part.BSplineCurve()
+        bs.interpolate(points(r))
+        return bs
+
+    lo, hi = 2.0, 14.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if curve(mid).length() < p["pigtail_len"]:
+            lo = mid
+        else:
+            hi = mid
+    path = Part.Wire(curve((lo + hi) / 2).toShape())
+    e = path.Edges[0]
+    tangent = e.tangentAt(e.FirstParameter)
+    circle = Part.Wire(Part.makeCircle(p["pigtail_d"] / 2, e.valueAt(e.FirstParameter), tangent))
+    cable = path.makePipeShell([circle], True, True)
+    return ufl, cable
+
+
 def make_dummies(p):
     """Platzhalter zur Kontrolle (werden nicht exportiert)."""
     d = {}
     d["Drucker_Wand"] = box(-70, 60, -3, 0, -90, 0)
     d["Drucker_Schalter"] = box(-36 - 7.5, -36 + 7.5, -1, 0.5, p["socket_z"] - 6, p["socket_z"] + 6)
     d["Pi_Zero_2W"] = pi_model(p)
-    bx0, bx1, bz0, bz1 = block_box(p)
     sz = p["socket_z"]
-    plug = box(bx0, bx1, p["lip"], p["lip"] + p["block_t"], bz0, bz1)
-    plug = plug.fuse(box(-p["shell_w"] / 2, p["shell_w"] / 2, p["lip"] - p["shell_len"], p["lip"],
-                         sz - p["shell_h"] / 2, sz + p["shell_h"] / 2))
-    d["USB_A_Winkelstecker"] = plug
-    port_z = p["pi_z_top"] - p["pi_l"] + 41.4   # Micro-USB-Datenbuchse, 41,4 mm vom SD-Ende
-    x_edge = p["pi_x0"] + p["pi_w"]
-    d["MicroUSB_Winkelstecker"] = box(x_edge - 1, x_edge + 11, p["pi_y"] - 2, p["pi_y"] + 6, port_z - 5.5, port_z + 5.5)
-    sma = cyl_z(p["sma_x"], p["sma_y"], 6.35, -p["wall"] - 4, 8)
-    sma = sma.fuse(cyl_z(p["sma_x"], p["sma_y"], 9.2, -p["wall"] - 2.5, -p["wall"]))
+    # USB-Winkeladapter: Körper + Stecker + Buchsenturm mit Öffnung nach unten
+    bx0, bx1, by0, by1, bz0, bz1 = adapter_body(p)
+    tx0, tx1, ty0, ty1, tz0, tz1 = adapter_tower(p)
+    yc = (ty0 + ty1) / 2
+    adapter = box(bx0, bx1, by0, by1, bz0, bz1)
+    adapter = adapter.fuse(box(-p["shell_w"] / 2, p["shell_w"] / 2, p["lip"] - p["shell_len"], p["lip"],
+                               sz - p["shell_h"] / 2, sz + p["shell_h"] / 2))
+    adapter = adapter.fuse(box(tx0, tx1, ty0, ty1, tz0, tz1 + 0.01))
+    opening = box(-p["socket_open_w"] / 2, p["socket_open_w"] / 2, yc - p["socket_open_h"] / 2,
+                  yc + p["socket_open_h"] / 2, tz0 - 1, tz0 + p["socket_open_depth"])
+    d["USB_Winkeladapter"] = adapter.cut(opening).removeSplitter()
+    # Kabel: gerader A-Stecker von unten im Turm
+    a_plug = box(-p["shell_w"] / 2, p["shell_w"] / 2, yc - p["shell_h"] / 2, yc + p["shell_h"] / 2,
+                 tz0, tz0 + p["shell_len"])
+    a_plug = a_plug.fuse(box(-p["cable_a_w"] / 2, p["cable_a_w"] / 2, yc - p["cable_a_t"] / 2,
+                             yc + p["cable_a_t"] / 2, tz0 - p["cable_a_len"], tz0))
+    d["Kabel_A_Stecker"] = a_plug
+    # Kabel: gerader Micro-USB-Stecker in der Datenbuchse des Pi
+    x_edge, py, pz = micro_port(p)
+    d["Kabel_MicroUSB_Stecker"] = box(x_edge + 0.8, x_edge + 0.8 + p["micro_len"], py - p["micro_t"] / 2,
+                                      py + p["micro_t"] / 2, pz - p["micro_w"] / 2, pz + p["micro_w"] / 2)
+    sma, pigtail_end = sma_bulkhead(p)
     d["RP_SMA_Buchse"] = sma
-    d["Antenne"] = cyl_z(p["sma_x"], p["sma_y"], 10, 8, 108)
+    d["Antenne"] = antenna(p)
+    ufl, pig = pigtail(p, pigtail_end)
+    d["UFL_Stecker"] = ufl
+    d["Pigtail"] = pig
     y0 = p["depth"] - p["lid"]
     for name, z in zip(("LED_rot", "LED_gelb", "LED_gruen"), p["led_z"]):
         led = cyl_y(p["led_x"], z, 3.0, y0, y0 + 4.3)          # Körper mit Kuppel (vereinfacht)
@@ -323,6 +486,13 @@ def make_dummies(p):
 
 DUMMY_COLORS = {
     "Pi_Zero_2W": (0.1, 0.5, 0.25),
+    "USB_Winkeladapter": (0.15, 0.15, 0.15),
+    "Kabel_A_Stecker": (0.25, 0.4, 0.8),
+    "Kabel_MicroUSB_Stecker": (0.25, 0.4, 0.8),
+    "Antenne": (0.1, 0.1, 0.1),
+    "RP_SMA_Buchse": (0.85, 0.7, 0.2),
+    "UFL_Stecker": (0.85, 0.7, 0.2),
+    "Pigtail": (0.5, 0.5, 0.5),
     "LED_rot": (0.9, 0.1, 0.1),
     "LED_gelb": (0.95, 0.8, 0.1),
     "LED_gruen": (0.1, 0.8, 0.2),
@@ -365,7 +535,7 @@ def build(p=P, export=True):
         if App.GuiUp:
             obj.ViewObject.Transparency = 70 if name.startswith("Drucker") else 40
             obj.ViewObject.ShapeColor = DUMMY_COLORS.get(name, (0.7, 0.7, 0.7))
-            if name.startswith("LED"):
+            if name.startswith(("LED", "Antenne", "RP_SMA", "UFL", "Pigtail")):
                 obj.ViewObject.Transparency = 0
 
     doc.recompute()

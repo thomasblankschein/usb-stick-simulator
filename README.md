@@ -74,16 +74,21 @@ Funkzulassung erlöschen.
 ### Gehäuse
 
 Aufsteckgehäuse, das nur vom USB-A-Stecker in der Buchse des Druckers gehalten wird, flach an der
-Seitenwand liegt und oben bündig mit dem schwarzen Sockel abschließt. Außenmaße 48 × 80 × 24 mm
-(B × H × T), Pi hochkant, Antenne oben, drei Status-LEDs im Deckel. Von außen gesehen liegt der
-Schalter des Druckers links neben dem Gehäuse, Antenne und LEDs sitzen auf der hinteren Seite.
+Seitenwand liegt und oben bündig mit dem schwarzen Sockel abschließt. Außenmaße 64 × 80 × 30 mm
+(B × H × T), Pi hochkant, drei Status-LEDs im Deckel. Von außen gesehen liegt der Schalter des
+Druckers links neben dem Gehäuse; die Antennenbuchse sitzt rechts unten in der hinteren
+Seitenwand. Die Paddelantenne (Knickgelenk) zeigt von dort nach hinten und steht ab dem Gelenk
+senkrecht nach oben – sie ragt damit etwa 33 mm hinter die Hinterkante des Druckers (geschätzt)
+und bis 70 mm über den Sockel. Steht der Drucker mit der Rückseite an einer Wand, die Antenne
+anders knicken (Parameter `ant_angle`).
 
 - [`gehaeuse/gehaeuse.py`](gehaeuse/gehaeuse.py): parametrisches FreeCAD-Makro, alle Maße
   stehen oben im Dictionary `P`. Ausführen erzeugt das Modell neu, speichert
   `gehaeuse_usb_stick.FCStd` und exportiert die STL-Dateien.
 - [`gehaeuse/stl/`](gehaeuse/stl): `Unterteil.stl`, `Deckel.stl`, `Klemme.stl`
-- Im FreeCAD-Dokument zeigt die Gruppe „Platzhalter“ Druckerwand, Schalter, Pi, Stecker,
-  Antenne und LEDs zur Kontrolle (wird nicht exportiert).
+- Im FreeCAD-Dokument zeigt die Gruppe „Platzhalter“ Druckerwand, Schalter, Pi, Winkeladapter,
+  Kabelstecker, Antennenbuchse, Antenne, U.FL-Stecker, Pigtail (15 cm, als Schlaufe hinter dem
+  Pi) und LEDs zur Kontrolle (wird nicht exportiert).
 - Als Pi-Platzhalter dient `gehaeuse/Raspberry Pi Zero 2 W (vereinfacht).step`, falls vorhanden
   (Parameter `pi_step`), sonst ein Quader mit den Montagelöchern. Die vereinfachte Fassung ist aus
   dem Originalmodell `gehaeuse/Raspberry Pi Zero 2 W.STEP` (13 MB, Quelle:
@@ -93,18 +98,26 @@ Schalter des Druckers links neben dem Gehäuse, Antenne und LEDs sitzen auf der 
 - Die STL-Dateien aus Commit `2900e94` (erste Version) waren **spiegelverkehrt** und dürfen nicht
   gedruckt werden; ab der Version mit den LEDs stimmt die Lage.
 
-**Halt des USB-A-Steckers:** Die Metallhülse ragt durch eine Öffnung in einer 1 mm dünnen Lippe
-der Rückwand, die Umspritzung liegt dahinter in einer Tasche. Beim Abziehen nimmt die Lippe den
-Stecker mit, beim Aufstecken drückt die Klemme (2× M2) von hinten. Die Lippe kostet 1 mm
-Einstecktiefe: Steckt der Stecker dadurch nicht sicher, `lip` verkleinern (z. B. 0,6 mm, beim
-Harzdruck unkritisch) oder auf 0 setzen und den Stecker zusätzlich einkleben.
+**Verbindung zum Drucker:** Ein 90°-Winkeladapter USB-A-Stecker → USB-A-Buchse steckt in der
+Druckerbuchse. Sein Körper liegt in Steckrichtung (ragt ca. 17 mm von der Wand weg), die Buchse
+zeigt nach unten. Von unten steckt ein kurzes Kabel mit geraden Steckern (USB-A → Micro-USB) im
+Adapter; es läuft hinter dem Pi zu dessen Datenbuchse. Der Pi liegt deshalb vor dem Adapter.
+
+**Halt des Adapters:** Sein Stecker ragt durch eine Öffnung in einer 1 mm dünnen Lippe der
+Rückwand, die Stirnseite des Körpers liegt dahinter in einer Tasche. Ein Käfig führt den Körper
+seitlich und oben. Beim Abziehen nimmt die Lippe den Adapter mit, beim Aufstecken drückt die
+Klemme (2× M2) auf seine Rückseite. Die Lippe kostet 1 mm Einstecktiefe: Steckt der Adapter
+dadurch nicht sicher, `lip` verkleinern (z. B. 0,6 mm, beim Harzdruck unkritisch) oder auf 0
+setzen und den Adapter zusätzlich einkleben.
 
 **Teile:**
 
 | Teil | Hinweis |
 |---|---|
-| USB-Kabel, A-Stecker 90° gewinkelt (Kabel nach unten) auf Micro-USB 90° gewinkelt, 10–15 cm | Datenkabel, kein reines Ladekabel |
-| RP-SMA-Einbaubuchse mit U.FL-Pigtail, 15 cm | Bohrung 6,5 mm mit Abflachung |
+| USB-Winkeladapter A-Stecker → A-Buchse, 90°, Buchse zeigt im Drucker nach unten | Fotos mit Lineal: `ref/USB-Winkeladapter_*.JPEG` (nur lokal) |
+| USB-Kabel A → Micro-USB, gerade Stecker, ca. 15–20 cm | Datenkabel, kein reines Ladekabel |
+| RP-SMA-Einbaubuchse mit U.FL-Pigtail, 15 cm | Bohrung 6,5 mm mit Abflachung in der hinteren Seitenwand |
+| Paddelantenne 2,4 GHz mit Knickgelenk, RP-SMA, ca. 165 mm | Fotos: `ref/Antenne_*.JPEG` (nur lokal) |
 | 4× Schraube M2,5 × 5, selbstschneidend | Pi auf die Abstandshalter |
 | 2× Schraube M2 × 6, selbstschneidend | Klemme |
 | 4× Schraube M2 × 8, selbstschneidend | Deckel |
@@ -116,13 +129,19 @@ Standardwerte:
 | Parameter | Wert | Was |
 |---|---|---|
 | `socket_z` | −17 mm | Buchsenmitte unter der Sockel-Oberkante |
-| `x_min` / `x_max` | −18 / +30 mm | Gehäusekanten relativ zur Buchsenmitte (+ = nach hinten); Schalter ca. 36 mm davor, Hinterkante ca. 55 mm dahinter |
-| `shell_w`, `shell_h`, `shell_len` | 12 × 4,5 × 12 mm | Metallhülse des A-Steckers |
-| `block_w`, `block_l`, `block_t`, `block_above` | 16 × 20 × 9 mm, 6 mm | Umspritzung des Winkelsteckers |
-| `sma_hole`, `sma_flat` | 6,5 / 5,9 mm | Einbaubuchse |
+| `x_min` / `x_max` | −18 / +46 mm | Gehäusekanten relativ zur Buchsenmitte (+ = nach hinten); Schalter ca. 36 mm davor, Hinterkante ca. 55 mm dahinter |
+| `shell_w`, `shell_h`, `shell_len` | 12 × 4,5 × 12 mm | Stecker des Winkeladapters (Norm) |
+| `adapter_l`, `adapter_w`, `adapter_h` | 16,2 × 16,8 × 6,0 mm | Körper des Winkeladapters (Länge in Steckrichtung × Breite × Höhe) |
+| `tower_l`, `tower_w`, `tower_h`, `tower_offset` | 10 × 16 × 9 mm, 0,5 mm | Buchsenturm unter dem Körper, Abstand vom hinteren Ende |
+| `cable_a_w`, `cable_a_t`, `cable_a_len` | 16 × 8 × 25 mm | Umspritzung des A-Steckers am Kabel |
+| `micro_w`, `micro_t`, `micro_len` | 10,5 × 7 × 20 mm | Umspritzung des Micro-USB-Steckers; mit Biegeradius bestimmt sie `x_max` |
+| `sma_hole`, `sma_flat`, `sma_y`, `sma_z` | 6,5 / 5,9 mm, Lage 15 / −64 mm | Einbaubuchse: Bohrung und Lage in der hinteren Seitenwand |
+| `ant_*` | Ø 13,2 / Gelenk bei 31 mm / Paddel 17,7 × 9 mm, 165 mm lang | Antenne; Paddeldicke nicht fotografiert |
 
-**Montage:** Stecker von innen in die Tasche legen, Klemme verschrauben → Pi aufschrauben →
-Micro-USB-Winkelstecker in die Datenbuchse („USB“) → Antennenbuchse oben einsetzen, Pigtail auf
+**Montage:** Winkeladapter von innen in den Käfig legen (Stecker durch die Lippe, Buchse nach
+unten), Klemme verschrauben → Kabel unten in den Adapter stecken → Pi aufschrauben →
+Micro-USB-Stecker in die Datenbuchse („USB“) → Antennenbuchse hinten unten einsetzen (Bund
+innen, Mutter außen), Pigtail als Schlaufe hinter dem Pi auf
 die U.FL-Buchse → LEDs von innen in die Hülsen im Deckel stecken (Kragen liegt innen an, mit einem
 Tropfen Heißkleber sichern) und anschließen → Kabel einlegen, Deckel verschrauben. Die SD-Karte
 ist durch den Schlitz unten mit einer Pinzette erreichbar.
