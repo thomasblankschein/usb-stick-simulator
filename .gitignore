@@ -6,3 +6,10 @@ __pycache__/
 .env
 *.env
 !deploy/*.env.example
+
+# Lokale Referenzfotos (enthalten Metadaten wie GPS)
+/ref/
+
+# FreeCAD-Sicherungskopien
+*.FCBak
+*.FCStd1

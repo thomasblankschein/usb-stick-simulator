@@ -67,6 +67,60 @@ Maßgeblich ist die Zeile `signal: -NN dBm` (nur sichtbar, wenn der Pi verbunden
 Laufend beobachten (z. B. beim Verschieben des Pi): `watch -n 1 iw dev wlan0 link`.
 Bei schwachem Empfang den Pi nicht in oder unter das Druckergehäuse legen (Metall schirmt ab),
 mit einem längeren USB-Datenkabel außen anbringen oder einen 2,4-GHz-Repeater in die Nähe stellen.
+Reicht das nicht: Der Zero 2 W lässt sich auf eine externe Antenne umbauen (U.FL-Buchse auf der
+Platine, Pigtail auf eine RP-SMA-Buchse im Gehäuse). Das ist SMD-Lötarbeit und lässt die
+Funkzulassung erlöschen.
+
+### Gehäuse
+
+Aufsteckgehäuse, das nur vom USB-A-Stecker in der Buchse des Druckers gehalten wird, flach an der
+Seitenwand liegt und oben bündig mit dem schwarzen Sockel abschließt. Außenmaße 48 × 80 × 24 mm
+(B × H × T), Pi hochkant, Antenne oben.
+
+- [`gehaeuse/gehaeuse.py`](gehaeuse/gehaeuse.py): parametrisches FreeCAD-Makro, alle Maße
+  stehen oben im Dictionary `P`. Ausführen erzeugt das Modell neu, speichert
+  `gehaeuse_usb_stick.FCStd` und exportiert die STL-Dateien.
+- [`gehaeuse/stl/`](gehaeuse/stl): `Unterteil.stl`, `Deckel.stl`, `Klemme.stl`
+- Im FreeCAD-Dokument zeigt die Gruppe „Platzhalter“ Druckerwand, Schalter, Pi, Stecker und
+  Antenne zur Kontrolle (wird nicht exportiert).
+
+**Halt des USB-A-Steckers:** Die Metallhülse ragt durch eine Öffnung in einer 1 mm dünnen Lippe
+der Rückwand, die Umspritzung liegt dahinter in einer Tasche. Beim Abziehen nimmt die Lippe den
+Stecker mit, beim Aufstecken drückt die Klemme (2× M2) von hinten. Die Lippe kostet 1 mm
+Einstecktiefe: Steckt der Stecker dadurch nicht sicher, `lip` verkleinern (z. B. 0,6 mm, beim
+Harzdruck unkritisch) oder auf 0 setzen und den Stecker zusätzlich einkleben.
+
+**Teile:**
+
+| Teil | Hinweis |
+|---|---|
+| USB-Kabel, A-Stecker 90° gewinkelt (Kabel nach unten) auf Micro-USB 90° gewinkelt, 10–15 cm | Datenkabel, kein reines Ladekabel |
+| RP-SMA-Einbaubuchse mit U.FL-Pigtail, 15 cm | Bohrung 6,5 mm mit Abflachung |
+| 4× Schraube M2,5 × 5, selbstschneidend | Pi auf die Abstandshalter |
+| 2× Schraube M2 × 6, selbstschneidend | Klemme |
+| 4× Schraube M2 × 8, selbstschneidend | Deckel |
+
+**Vor dem Druck nachmessen** und in `P` anpassen. Diese Werte sind aus dem Foto geschätzt bzw.
+Standardwerte:
+
+| Parameter | Wert | Was |
+|---|---|---|
+| `socket_z` | −17 mm | Buchsenmitte unter der Sockel-Oberkante |
+| `x_min` / `x_max` | −18 / +30 mm | Gehäusekanten relativ zur Buchsenmitte; Schalter ca. 36 mm davor, Hinterkante ca. 55 mm dahinter |
+| `shell_w`, `shell_h`, `shell_len` | 12 × 4,5 × 12 mm | Metallhülse des A-Steckers |
+| `block_w`, `block_l`, `block_t`, `block_above` | 16 × 20 × 9 mm, 6 mm | Umspritzung des Winkelsteckers |
+| `sma_hole`, `sma_flat` | 6,5 / 5,9 mm | Einbaubuchse |
+
+**Montage:** Stecker von innen in die Tasche legen, Klemme verschrauben → Pi aufschrauben →
+Micro-USB-Winkelstecker in die Datenbuchse („USB“) → Antennenbuchse oben einsetzen, Pigtail auf
+die U.FL-Buchse → Kabel einlegen, Deckel verschrauben. Die SD-Karte ist durch den Schlitz unten
+mit einer Pinzette erreichbar.
+
+**Druck:** Unterteil mit der Rückwand nach unten, Deckel mit der Außenseite nach unten, Klemme
+flach. Auf dem Photon mit zähem Harz (Standardharz ist für Schraubdome zu spröde), per FDM in
+PETG oder ASA. Kein Harz oder Filament mit Metall- oder Carbonanteil (WLAN).
+
+Nicht verifiziert: Das Gehäuse ist noch nicht gedruckt und nicht am Drucker anprobiert.
 
 ## Pi einrichten (Raspberry Pi Imager)
 
