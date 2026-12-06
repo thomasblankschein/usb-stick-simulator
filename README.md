@@ -74,7 +74,7 @@ Funkzulassung erlöschen.
 ### Gehäuse
 
 Aufsteckgehäuse, das nur vom USB-A-Stecker in der Buchse des Druckers gehalten wird, flach an der
-Seitenwand liegt und oben bündig mit dem schwarzen Sockel abschließt. Außenmaße 64 × 80 × 30 mm
+Seitenwand liegt und oben bündig mit dem schwarzen Sockel abschließt. Außenmaße 64 × 80 × 32 mm
 (B × H × T), Pi hochkant, drei Status-LEDs im Deckel. Von außen gesehen liegt der Schalter des
 Druckers links neben dem Gehäuse; die Antennenbuchse sitzt rechts unten in der hinteren
 Seitenwand. Die Paddelantenne (Knickgelenk) zeigt von dort nach hinten und steht ab dem Gelenk
@@ -106,9 +106,24 @@ Adapter; es läuft hinter dem Pi zu dessen Datenbuchse. Der Pi liegt deshalb vor
 **Halt des Adapters:** Sein Stecker ragt durch eine Öffnung in einer 1 mm dünnen Lippe der
 Rückwand, die Stirnseite des Körpers liegt dahinter in einer Tasche. Ein Käfig führt den Körper
 seitlich und oben. Beim Abziehen nimmt die Lippe den Adapter mit, beim Aufstecken drückt die
-Klemme (2× M2) auf seine Rückseite. Die Lippe kostet 1 mm Einstecktiefe: Steckt der Adapter
-dadurch nicht sicher, `lip` verkleinern (z. B. 0,6 mm, beim Harzdruck unkritisch) oder auf 0
-setzen und den Adapter zusätzlich einkleben.
+Klemme (2× M2,5) auf seine Rückseite. Die Lippe kostet 1 mm Einstecktiefe: Steckt der Adapter
+dadurch nicht sicher, `lip` verkleinern (z. B. 0,6 mm) oder auf 0 setzen und den Adapter
+zusätzlich einkleben.
+
+**Befestigungen** (gedruckt in PCTG, alle Gewinde als Einschmelzgewinde):
+
+| Was | Schrauben | Einsätze | Ausführung |
+|---|---|---|---|
+| Pi | 4× M2,5 × 10, Panhead | 4× M2,5 × 5 | Abstandshalter Ø 6,5 mm, 19,5 mm hoch, mit Fußkegel Ø 8 mm; Einsatz oben, darunter Freiraum für das Schraubenende |
+| Klemme | 2× M2,5 × 10, Panhead | 2× M2,5 × 5 | Säulen Ø 6,5 mm neben dem Buchsenturm (unter dem Adapterkörper); Platte 2 mm |
+| Deckel hinten | 2× M3 Senkkopf, 8 mm (10 und 12 mm passen auch) | 2× M3 × 6 | Dome Ø 7,5 mm in den hinteren Ecken; Senkung im 3 mm dicken Deckel, Kopf bündig |
+| Deckel vorne | – | – | 2 Haken: Zunge innen an der vorderen Wand, Nase rastet in ein Fenster der Wand |
+
+Vorne ist kein Platz für Dome: Der Pi liegt dort direkt an der Wand. Den Deckel deshalb vorne
+zuerst einhaken (Haken in die Fenster), dann hinten absenken und verschrauben. Die Bohrungen für
+die Einsätze (`insert_m25_d` = 3,6 mm, `insert_m3_d` = 4,0 mm) an die Angaben des Herstellers
+anpassen. Die Gruppe „Platzhalter“ enthält alle Schrauben zur Kontrolle der Kopffreiheit
+(Panheads der Klemme 0,5 mm unter der Platine).
 
 **Teile:**
 
@@ -118,9 +133,8 @@ setzen und den Adapter zusätzlich einkleben.
 | USB-Kabel A → Micro-USB, gerade Stecker, ca. 15–20 cm | Datenkabel, kein reines Ladekabel |
 | RP-SMA-Einbaubuchse mit U.FL-Pigtail, 15 cm | Bohrung 6,5 mm mit Abflachung in der hinteren Seitenwand |
 | Paddelantenne 2,4 GHz mit Knickgelenk, RP-SMA, ca. 165 mm | Fotos: `ref/Antenne_*.JPEG` (nur lokal) |
-| 4× Schraube M2,5 × 5, selbstschneidend | Pi auf die Abstandshalter |
-| 2× Schraube M2 × 6, selbstschneidend | Klemme |
-| 4× Schraube M2 × 8, selbstschneidend | Deckel |
+| 6× Schraube M2,5 × 10, Panhead + 6 Einschmelzgewinde M2,5 × 5 | Pi (4), Klemme (2) |
+| 2× Schraube M3 × 8, Senkkopf + 2 Einschmelzgewinde M3 × 6 | Deckel hinten |
 | 3 LEDs 3 mm (rot, gelb, grün) mit Vorwiderständen, Litze | siehe [Status-LEDs](#status-leds) |
 
 **Vor dem Druck nachmessen** und in `P` anpassen. Diese Werte sind aus dem Foto geschätzt bzw.
@@ -138,17 +152,19 @@ Standardwerte:
 | `sma_hole`, `sma_flat`, `sma_y`, `sma_z` | 6,5 / 5,9 mm, Lage 15 / −64 mm | Einbaubuchse: Bohrung und Lage in der hinteren Seitenwand |
 | `ant_*` | Ø 13,2 / Gelenk bei 31 mm / Paddel 17,7 × 9 mm, 165 mm lang | Antenne; Paddeldicke nicht fotografiert |
 
-**Montage:** Winkeladapter von innen in den Käfig legen (Stecker durch die Lippe, Buchse nach
-unten), Klemme verschrauben → Kabel unten in den Adapter stecken → Pi aufschrauben →
+**Montage:** Einschmelzgewinde einsetzen (4 Abstandshalter, 2 Säulen, 2 Deckeldome) →
+Winkeladapter von innen in den Käfig legen (Stecker durch die Lippe, Buchse nach unten), Klemme
+verschrauben → Kabel unten in den Adapter stecken → Pi aufschrauben →
 Micro-USB-Stecker in die Datenbuchse („USB“) → Antennenbuchse hinten unten einsetzen (Bund
 innen, Mutter außen), Pigtail als Schlaufe hinter dem Pi auf
 die U.FL-Buchse → LEDs von innen in die Hülsen im Deckel stecken (Kragen liegt innen an, mit einem
-Tropfen Heißkleber sichern) und anschließen → Kabel einlegen, Deckel verschrauben. Die SD-Karte
+Tropfen Heißkleber sichern) und anschließen → Kabel einlegen, Deckel vorne einhaken, hinten
+verschrauben. Die SD-Karte
 ist durch den Schlitz unten mit einer Pinzette erreichbar.
 
 **Druck:** Unterteil mit der Rückwand nach unten, Deckel mit der Außenseite nach unten, Klemme
-flach. Auf dem Photon mit zähem Harz (Standardharz ist für Schraubdome zu spröde), per FDM in
-PETG oder ASA. Kein Harz oder Filament mit Metall- oder Carbonanteil (WLAN).
+flach. Material: PCTG (FDM); kein Filament mit Metall- oder Carbonanteil (WLAN). Die Haken
+des Deckels stehen beim Druck senkrecht nach oben; ihre 1-mm-Nase druckt ohne Stützmaterial.
 
 Nicht verifiziert: Das Gehäuse ist noch nicht gedruckt und nicht am Drucker anprobiert.
 

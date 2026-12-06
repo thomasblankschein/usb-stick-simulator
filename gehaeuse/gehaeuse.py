@@ -43,7 +43,7 @@ import Part
 P = dict(
     # --- Wandstärken und Spiel ---
     wall=2.0,            # Wandstärke Unterteil
-    lid=2.0,             # Deckelstärke
+    lid=3.0,             # Deckelstärke (M3-Senkkopf muss ganz versenkt sein)
     lip=1.0,             # Lippe vor dem Stecker (kostet Einstecktiefe! siehe README)
     clr=0.2,             # Spiel für Passungen
 
@@ -51,7 +51,7 @@ P = dict(
     x_min=-18.0,         # vordere Außenkante   (Abstand zum Schalter beachten, GESCHÄTZT)
     x_max=46.0,          # hintere Außenkante   (Hinterkante Drucker ca. +55, GESCHÄTZT)
     z_min=-80.0,         # Unterkante
-    depth=30.0,          # Gesamttiefe inkl. Deckel
+    depth=32.0,          # Gesamttiefe inkl. Deckel
     edge_r=1.5,          # Kantenrundung außen (0 = keine)
 
     # --- Buchse am Drucker ---
@@ -89,22 +89,40 @@ P = dict(
     pi_t=1.6,            # Platinendicke laut STEP-Modell
     # vereinfachtes STEP-Modell des Pi (neben diesem Skript); fehlt es, wird ein Quader gezeichnet
     pi_step="Raspberry Pi Zero 2 W (vereinfacht).step",
-    pi_y=20.5,           # Platinenunterseite über der Druckerwand (vor Adapter und Klemme)
+    pi_y=21.5,           # Platinenunterseite über der Druckerwand (vor Adapter und Klemme,
+                         # über den Panheads der Klemmenschrauben)
     hole_inset=3.5,
-    standoff_d=5.0,
-    standoff_hole=2.2,   # Vorbohrung für M2.5 selbstschneidend
+    standoff_d=6.5,      # Abstandshalter mit M2,5-Einschmelzgewinde
+    standoff_foot_d=8.0, # Fußkegel (größer stößt an den Adapterkörper)
+    standoff_foot_h=4.0,
 
-    # --- Klemme für den Stecker ---
-    post_d=5.0,
-    post_hole=1.8,       # Vorbohrung für M2 selbstschneidend
+    # --- Einschmelzgewinde (PCTG) und Schrauben ---
+    # Bohrungsdurchmesser an den Hersteller der Einsätze anpassen!
+    insert_m25_d=3.6,    # Bohrung für M2,5-Einsatz
+    insert_m25_len=5.0,
+    insert_m3_d=4.0,     # Bohrung für M3-Einsatz
+    insert_m3_len=6.0,
+    m25_clear=2.7,       # Durchgang M2,5 / Freiraum unter dem Einsatz
+    m25_head_d=4.5,      # Panhead M2,5
+    m25_head_h=1.8,
+    m25_screw_len=10.0,  # Gewindelänge der M2,5-Schrauben
+    m3_clear=3.4,        # Durchgang M3
+    m3_csk_d=6.3,        # Senkung M3 (Kopf Ø 6, 90°)
+    m3_screw_len=12.0,   # längste vorgesehene Deckelschraube (8/10/12 mm passen)
+
+    # --- Klemme für den Adapter: Säulen neben dem Buchsenturm ---
+    post_d=6.5,
+    post_z_offset=-7.0,  # Säulenmitte relativ zur Buchsenmitte (unter dem Adapterkörper)
     clamp_t=2.0,
 
-    # --- Deckelschrauben ---
-    boss_d=5.0,
-    boss_hole=1.8,       # Vorbohrung für M2 selbstschneidend
-    screw_hole=2.4,      # Durchgang M2
-    screw_head=4.2,      # Senkung für Schraubenkopf
-    screw_head_depth=1.0,
+    # --- Deckel: hinten 2 Schrauben M3, vorne 2 Haken ---
+    boss_d=7.5,
+    hook_z=(-25.0, -60.0),
+    hook_w=8.0,          # Breite der Haken (Z)
+    hook_t=1.6,          # Dicke der Hakenzunge
+    hook_len=5.0,        # Länge der Zunge unter dem Deckel
+    hook_nose=1.0,       # Überstand der Hakennase
+    hook_nose_h=1.5,
 
     # --- RP-SMA-Einbaubuchse in der hinteren Seitenwand, unten ---
     # (von vorne/außen gesehen rechts unten; 1/4"-36 UNS, Normmaße, GESCHÄTZT)
@@ -195,8 +213,15 @@ def pi_holes(p):
 
 
 def boss_positions(p):
+    """Dome für die Deckelschrauben – nur hinten: vorne liegt der Pi direkt an der Wand."""
     off = p["wall"] + p["boss_d"] / 2
-    return [(x, z) for x in (p["x_min"] + off, p["x_max"] - off) for z in (-off, p["z_min"] + off)]
+    return [(p["x_max"] - off, -off), (p["x_max"] - off, p["z_min"] + off)]
+
+
+def insert_hole(x, z, top_y, insert_d, insert_len, clear_d, depth):
+    """Bohrung für ein Einschmelzgewinde von oben (+Y) plus Freiraum für das Schraubenende."""
+    hole = cyl_y(x, z, insert_d, top_y - insert_len - 0.5, top_y + 1)
+    return hole.fuse(cyl_y(x, z, clear_d, top_y - depth, top_y))
 
 
 def adapter_body(p):
@@ -214,8 +239,11 @@ def adapter_tower(p):
 
 
 def post_positions(p):
-    off = p["adapter_w"] / 2 + p["clr"] + p["post_d"] / 2 + 0.2
-    return [(-off, p["socket_z"]), (off, p["socket_z"])]
+    """Säulen der Klemme: neben dem Buchsenturm, unter dem Adapterkörper (über ihm stehen die
+    oberen Abstandshalter des Pi)."""
+    off = p["tower_w"] / 2 + p["clr"] + p["post_d"] / 2 + 0.3
+    z = p["socket_z"] + p["post_z_offset"]
+    return [(-off, z), (off, z)]
 
 
 def micro_port(p):
@@ -246,9 +274,11 @@ def make_unterteil(p):
     # Säulen für die Klemme, bis zur Rückseite des Körpers
     for x, z in post_positions(p):
         adds.append(cyl_y(x, z, p["post_d"], w, by1))
-    # Abstandshalter für den Pi
+    # Abstandshalter für den Pi, mit Fußkegel gegen Abbrechen
     for x, z in pi_holes(p):
         adds.append(cyl_y(x, z, p["standoff_d"], w, p["pi_y"]))
+        adds.append(Part.makeCone(p["standoff_foot_d"] / 2, p["standoff_d"] / 2, p["standoff_foot_h"],
+                                  App.Vector(x, w, z), App.Vector(0, 1, 0)))
     # Dome für die Deckelschrauben
     for x, z in boss_positions(p):
         adds.append(cyl_y(x, z, p["boss_d"], w, y_top))
@@ -262,13 +292,21 @@ def make_unterteil(p):
     sz = p["socket_z"]
     cuts.append(box(-p["shell_w"] / 2 - c, p["shell_w"] / 2 + c, -1, p["lip"] + 0.01,
                     sz - p["shell_h"] / 2 - c, sz + p["shell_h"] / 2 + c))
-    # Bohrungen
+    # Einschmelzgewinde: Klemme und Pi M2,5 (Schraube 10 mm), Deckel M3 (8–12 mm)
     for x, z in post_positions(p):
-        cuts.append(cyl_y(x, z, p["post_hole"], w, by1 + 1))
+        cuts.append(insert_hole(x, z, by1, p["insert_m25_d"], p["insert_m25_len"], p["m25_clear"],
+                                p["m25_screw_len"] - p["clamp_t"] + 1))
     for x, z in pi_holes(p):
-        cuts.append(cyl_y(x, z, p["standoff_hole"], w, p["pi_y"] + 1))
+        cuts.append(insert_hole(x, z, p["pi_y"], p["insert_m25_d"], p["insert_m25_len"], p["m25_clear"],
+                                p["m25_screw_len"] - p["pi_t"] + 1))
     for x, z in boss_positions(p):
-        cuts.append(cyl_y(x, z, p["boss_hole"], w, y_top + 1))
+        cuts.append(insert_hole(x, z, y_top, p["insert_m3_d"], p["insert_m3_len"], p["m3_clear"] - 0.2,
+                                p["m3_screw_len"] - p["lid"] + 1))
+    # Fenster für die Haken des Deckels in der vorderen Wand
+    for z in p["hook_z"]:
+        hw = p["hook_w"] / 2 + c
+        ny0 = y_top - p["hook_len"]
+        cuts.append(box(p["x_min"] - 1, p["x_min"] + w + 1, ny0 - c, ny0 + p["hook_nose_h"] + 0.3, z - hw, z + hw))
     # RP-SMA-Buchse in der hinteren Seitenwand, unten (D-Loch, Abflachung oben)
     hole = cyl_x(p["sma_y"], p["sma_z"], p["sma_hole"], p["x_max"] - w - 1, p["x_max"] + 1)
     if p["sma_flat"] > 0:
@@ -293,9 +331,11 @@ def make_klemme(p):
     posts = post_positions(p)
     zc = posts[0][1]
     half = abs(posts[0][0]) + p["post_d"] / 2
-    plate = box(-half, half, y0, y0 + p["clamp_t"], zc - 3, zc + 3)
+    # von den Säulen bis über die Rückseite des Körpers, oben Luft zu den Pi-Abstandshaltern
+    top = bz1 - 1.0
+    plate = box(-half, half, y0, y0 + p["clamp_t"], zc - p["post_d"] / 2, top)
     for x, z in posts:
-        plate = plate.cut(cyl_y(x, z, p["screw_hole"], y0 - 1, y0 + p["clamp_t"] + 1))
+        plate = plate.cut(cyl_y(x, z, p["m25_clear"] + 0.2, y0 - 1, y0 + p["clamp_t"] + 1))
     return plate.removeSplitter()
 
 
@@ -320,9 +360,20 @@ def make_deckel(p):
     for z in p["led_z"]:
         part = part.cut(cyl_y(p["led_x"], z, p["led_hole"], y0 - p["holder_len"] - 1, p["depth"] + 1))
         part = part.cut(cyl_y(p["led_x"], z, p["led_flange"] + 2 * c, y0 - p["holder_len"] - 1, y0))
+    # Haken vorne: Zunge innen an der vorderen Wand, Nase greift in ein Fenster der Wand
+    xi = p["x_min"] + w + c
+    for z in p["hook_z"]:
+        hw = p["hook_w"] / 2
+        ny0 = y0 - p["hook_len"]
+        part = part.fuse(box(xi, xi + p["hook_t"], ny0, y0 + 0.01, z - hw, z + hw))
+        part = part.fuse(box(xi - p["hook_nose"], xi + 0.01, ny0, ny0 + p["hook_nose_h"], z - hw, z + hw))
+    # Schrauben hinten: M3-Senkkopf (90°), Kopf bündig in der Außenseite
+    csk_h = (p["m3_csk_d"] - p["m3_clear"]) / 2
     for x, z in boss_positions(p):
-        part = part.cut(cyl_y(x, z, p["screw_hole"], y0 - 4, p["depth"] + 1))
-        part = part.cut(cyl_y(x, z, p["screw_head"], p["depth"] - p["screw_head_depth"], p["depth"] + 1))
+        part = part.cut(cyl_y(x, z, p["m3_clear"], y0 - 4, p["depth"] + 1))
+        cone = Part.makeCone(p["m3_clear"] / 2, p["m3_csk_d"] / 2, csk_h,
+                             App.Vector(x, p["depth"] - csk_h, z), App.Vector(0, 1, 0))
+        part = part.cut(cone.fuse(cyl_y(x, z, p["m3_csk_d"], p["depth"] - 0.01, p["depth"] + 1)))
     # Lüftungsschlitze über dem Prozessor
     xc = p["pi_x0"] + p["pi_w"] / 2
     zc = p["pi_z_top"] - p["pi_l"] / 2
@@ -442,6 +493,23 @@ def pigtail(p, end):
     return ufl, cable
 
 
+def screws(p):
+    """Alle Schrauben eingeschraubt (Kopf + Schaft) – zur Kontrolle von Kopffreiheit und Länge."""
+    out = []
+    hd, hh, ln = p["m25_head_d"], p["m25_head_h"], p["m25_screw_len"]
+    top = p["pi_y"] + p["pi_t"]
+    for x, z in pi_holes(p):                                  # Pi: Panhead auf der Platine
+        out += [cyl_y(x, z, hd, top, top + hh), cyl_y(x, z, 2.5, top - ln, top)]
+    y0 = adapter_body(p)[3] + p["clamp_t"]
+    for x, z in post_positions(p):                            # Klemme
+        out += [cyl_y(x, z, hd, y0, y0 + hh), cyl_y(x, z, 2.5, y0 - ln, y0)]
+    csk_h = (6.0 - 3.0) / 2
+    for x, z in boss_positions(p):                            # Deckel: M3 × 12 Senkkopf (längste)
+        out.append(Part.makeCone(1.5, 3.0, csk_h, App.Vector(x, p["depth"] - csk_h, z), App.Vector(0, 1, 0)))
+        out.append(cyl_y(x, z, 3.0, p["depth"] - p["m3_screw_len"], p["depth"] - csk_h))
+    return Part.makeCompound(out)
+
+
 def make_dummies(p):
     """Platzhalter zur Kontrolle (werden nicht exportiert)."""
     d = {}
@@ -476,6 +544,7 @@ def make_dummies(p):
     ufl, pig = pigtail(p, pigtail_end)
     d["UFL_Stecker"] = ufl
     d["Pigtail"] = pig
+    d["Schrauben"] = screws(p)
     y0 = p["depth"] - p["lid"]
     for name, z in zip(("LED_rot", "LED_gelb", "LED_gruen"), p["led_z"]):
         led = cyl_y(p["led_x"], z, 3.0, y0, y0 + 4.3)          # Körper mit Kuppel (vereinfacht)
