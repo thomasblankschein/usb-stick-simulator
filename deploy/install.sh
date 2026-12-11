@@ -29,6 +29,9 @@ for mod in dwc2 libcomposite; do
     grep -qx "$mod" /etc/modules || echo "$mod" >> /etc/modules
 done
 
+echo "==> Status-LED grün (SD-Karte) über den Kernel"
+sh "$SRC/deploy/enable-leds.sh" "$CONFIG_TXT"
+
 echo "==> Programm nach $APP"
 mkdir -p "$APP"
 rm -rf "$APP/usbstick"
@@ -51,7 +54,7 @@ systemctl enable usb-stick-simulator.service usb-stick-leds.service
 # Die LEDs dürfen jederzeit neu starten (der Simulator nicht – laufender Druck!)
 systemctl restart usb-stick-leds.service || true
 if ! command -v pinctrl >/dev/null 2>&1; then
-    echo "    WARNUNG: pinctrl fehlt – Status-LEDs bleiben aus (Raspberry Pi OS ab Bookworm nötig)" >&2
+    echo "    WARNUNG: pinctrl fehlt – gelbe und blaue Status-LED bleiben aus (Raspberry Pi OS ab Bookworm nötig)" >&2
 fi
 
 echo

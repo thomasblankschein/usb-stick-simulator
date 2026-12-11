@@ -1,10 +1,16 @@
-"""Status-LEDs: Gelb = WLAN verbunden, Grün = Simulator läuft (blinkt bei Fehler).
+"""Status-LEDs Gelb = WLAN verbunden, Blau = blinkt, solange der USB-Stick-Simulator läuft.
 
 Eigener Dienst (``usb-stick-leds.service``, ``python3 -m usbstick.leds``), bewusst getrennt
-vom Simulator: So zeigt Gelb das WLAN auch an, wenn der Simulator steht, und der Simulator
-selbst braucht keinen GPIO-Code.
+vom Simulator: So zeigt Gelb das WLAN auch an, wenn der Simulator steht, der Simulator braucht
+keinen GPIO-Code, und Blau geht aus, wenn er nicht mehr antwortet – auch wenn er hängt statt
+abzustürzen.
 
-Rot (Stromversorgung) hängt direkt mit Vorwiderstand an 3,3 V und braucht keine Software.
+Die anderen LEDs brauchen keine Software:
+
+- Rot (Strom) hängt mit Vorwiderstand direkt an 3,3 V.
+- Grün (Zugriff auf die SD-Karte) schaltet der Kernel über ``dtoverlay=gpio-led`` mit dem
+  Trigger ``mmc0`` in config.txt (``deploy/enable-leds.sh``). Diesen GPIO darf der Dienst nicht
+  anfassen.
 
 GPIOs werden mit ``pinctrl`` geschaltet (Raspberry Pi OS ab Bookworm, BCM-Nummern).
 ``python3 -m usbstick.leds --off`` schaltet beide LEDs aus (``ExecStopPost`` der Unit).
@@ -12,8 +18,6 @@ GPIOs werden mit ``pinctrl`` geschaltet (Raspberry Pi OS ab Bookworm, BCM-Nummer
 
 from __future__ import annotations
 
-import base64
-import json
 import logging
 import shutil
 import signal
@@ -30,6 +34,7 @@ from . import config as config_mod
 log = logging.getLogger("usbstick.leds")
 
 SYS_NET = Path("/sys/class/net")
+KERNEL_LED_GPIOS = (27,)   # Grün, gehört dem Kernel (deploy/enable-leds.sh)
 
 
 class LedConfigError(ValueError):
@@ -38,14 +43,12 @@ class LedConfigError(ValueError):
 
 @dataclass(frozen=True)
 class LedConfig:
-    backend: str             # "pinctrl" oder "none"
-    wlan_gpio: int | None    # None = LED nicht vorhanden
-    run_gpio: int | None
+    backend: str              # "pinctrl" oder "none"
+    wlan_gpio: int | None     # Gelb; None = LED nicht vorhanden
+    service_gpio: int | None  # Blau; None = LED nicht vorhanden
     interface: str
     health_url: str
-    status_url: str
-    auth_header: str | None
-    interval: float          # Abfrageintervall = halbe Blinkperiode
+    interval: float           # Abfragetakt = Blinktakt: so lange an, dann so lange aus
 
 
 def _gpio(env: dict[str, str], key: str, default: int) -> int | None:
@@ -60,6 +63,8 @@ def _gpio(env: dict[str, str], key: str, default: int) -> int | None:
         raise LedConfigError(f"{key} muss eine GPIO-Nummer (BCM) oder off sein, ist aber {raw!r}") from exc
     if not 0 <= value <= 27:
         raise LedConfigError(f"{key}: GPIO {value} gibt es auf dem Pi-Header nicht (0–27)")
+    if value in KERNEL_LED_GPIOS:
+        raise LedConfigError(f"{key}: GPIO {value} gehört der grünen LED (Kernel, config.txt)")
     return value
 
 
@@ -67,15 +72,15 @@ def load_config(env: dict[str, str] | None = None) -> LedConfig:
     import os
 
     env = dict(os.environ if env is None else env)
-    cfg = config_mod.load(env)  # Port, Host und Anmeldung des Simulators
+    cfg = config_mod.load(env)  # Port und Host des Simulators
 
     backend = env.get("USBSTICK_LED_BACKEND", "").strip().lower() or "pinctrl"
     if backend not in ("pinctrl", "none"):
         raise LedConfigError("USBSTICK_LED_BACKEND muss pinctrl oder none sein")
     wlan = _gpio(env, "USBSTICK_LED_WLAN_GPIO", 17)
-    run = _gpio(env, "USBSTICK_LED_RUN_GPIO", 27)
-    if wlan is not None and wlan == run:
-        raise LedConfigError("USBSTICK_LED_WLAN_GPIO und USBSTICK_LED_RUN_GPIO dürfen nicht gleich sein")
+    gpio = _gpio(env, "USBSTICK_LED_SERVICE_GPIO", 22)
+    if wlan is not None and wlan == gpio:
+        raise LedConfigError("USBSTICK_LED_WLAN_GPIO und USBSTICK_LED_SERVICE_GPIO dürfen nicht gleich sein")
     try:
         interval = float(env.get("USBSTICK_LED_INTERVAL", "").strip() or 1.0)
     except ValueError as exc:
@@ -84,19 +89,12 @@ def load_config(env: dict[str, str] | None = None) -> LedConfig:
         raise LedConfigError("USBSTICK_LED_INTERVAL muss größer als 0 sein")
 
     host = cfg.host if cfg.host not in ("", "0.0.0.0", "::") else "127.0.0.1"
-    base = f"http://{host}:{cfg.port}"
-    auth = None
-    if cfg.auth_enabled:
-        token = base64.b64encode(f"{cfg.web_user}:{cfg.web_password}".encode()).decode()
-        auth = f"Basic {token}"
     return LedConfig(
         backend=backend,
         wlan_gpio=wlan,
-        run_gpio=run,
+        service_gpio=gpio,
         interface=env.get("USBSTICK_LED_INTERFACE", "").strip() or "wlan0",
-        health_url=f"{base}/health",
-        status_url=f"{base}/api/status",
-        auth_header=auth,
+        health_url=f"http://{host}:{cfg.port}/health",
         interval=interval,
     )
 
@@ -154,50 +152,37 @@ def wlan_up(interface: str, sys_net: Path = SYS_NET) -> bool:
         return False
 
 
-def simulator_state(cfg: LedConfig, timeout: float = 2.0) -> str:
-    """"down" (antwortet nicht), "error" (letzte Übernahme fehlgeschlagen) oder "ok"."""
+def simulator_running(cfg: LedConfig, timeout: float = 2.0) -> bool:
+    """Läuft = ``/health`` des Simulators antwortet mit 200."""
     try:
         with urllib.request.urlopen(cfg.health_url, timeout=timeout) as res:
-            if res.status != 200:
-                return "down"
+            return res.status == 200
     except urllib.error.HTTPError as exc:
         exc.close()
-        return "down"
+        return False
     except (OSError, urllib.error.URLError):
-        return "down"
-    req = urllib.request.Request(cfg.status_url)
-    if cfg.auth_header:
-        req.add_header("Authorization", cfg.auth_header)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as res:
-            phase = json.loads(res.read().decode("utf-8")).get("phase")
-    except urllib.error.HTTPError as exc:
-        exc.close()
-        return "ok"  # läuft (Health ok), Detailstatus verweigert – z. B. falsche Anmeldung
-    except (OSError, urllib.error.URLError, ValueError):
-        return "ok"  # läuft (Health ok), Detailstatus nicht lesbar – z. B. falsche Anmeldung
-    return "error" if phase == "error" else "ok"
+        return False
 
 
-def desired(tick: int, wlan: bool, sim: str) -> tuple[bool, bool]:
-    """(gelb, grün) für den aktuellen Takt."""
-    green = sim == "ok" or (sim == "error" and tick % 2 == 0)
-    return wlan, green
+def desired(tick: int, wlan: bool, running: bool) -> tuple[bool, bool]:
+    """(gelb, blau) für den aktuellen Takt: Gelb = WLAN verbunden, Blau blinkt (an, aus, an, …),
+    solange der Simulator läuft."""
+    return wlan, running and tick % 2 == 0
 
 
 def step(controller: LedController, cfg: LedConfig, tick: int, probe_wlan=None, probe_sim=None) -> tuple[bool, bool]:
     wlan = (probe_wlan or (lambda: wlan_up(cfg.interface)))()
-    sim = (probe_sim or (lambda: simulator_state(cfg)))()
-    yellow, green = desired(tick, wlan, sim)
+    running = (probe_sim or (lambda: simulator_running(cfg)))()
+    yellow, blue = desired(tick, wlan, running)
     controller.apply(cfg.wlan_gpio, yellow)
-    controller.apply(cfg.run_gpio, green)
-    return yellow, green
+    controller.apply(cfg.service_gpio, blue)
+    return yellow, blue
 
 
 def all_off(controller: LedController, cfg: LedConfig) -> None:
     controller.state.clear()  # unbedingt schalten, egal was zuletzt galt
     controller.apply(cfg.wlan_gpio, False)
-    controller.apply(cfg.run_gpio, False)
+    controller.apply(cfg.service_gpio, False)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -219,7 +204,8 @@ def main(argv: list[str] | None = None) -> int:
         all_off(controller, cfg)
         return 0
 
-    log.info("Status-LEDs: WLAN an GPIO %s (%s), Simulator an GPIO %s", cfg.wlan_gpio, cfg.interface, cfg.run_gpio)
+    log.info("Status-LEDs: gelb (WLAN %s) an GPIO %s, blau (Simulator läuft) an GPIO %s, Takt %.1f s",
+             cfg.interface, cfg.wlan_gpio, cfg.service_gpio, cfg.interval)
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())

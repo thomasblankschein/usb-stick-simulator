@@ -73,22 +73,27 @@ Funkzulassung erlöschen.
 
 ### Gehäuse
 
-Aufsteckgehäuse, das nur vom USB-A-Stecker in der Buchse des Druckers gehalten wird, flach an der
-Seitenwand liegt und oben bündig mit dem schwarzen Sockel abschließt. Außenmaße 64 × 80 × 32 mm
-(B × H × T), Pi hochkant, drei Status-LEDs im Deckel. Von außen gesehen liegt der Schalter des
-Druckers links neben dem Gehäuse; die Antennenbuchse sitzt rechts unten in der hinteren
-Seitenwand. Die Paddelantenne (Knickgelenk) zeigt von dort nach hinten und steht ab dem Gelenk
-senkrecht nach oben – sie ragt damit etwa 33 mm hinter die Hinterkante des Druckers (geschätzt)
-und bis 70 mm über den Sockel. Steht der Drucker mit der Rückseite an einer Wand, die Antenne
-anders knicken (Parameter `ant_angle`).
+Aufsteckgehäuse, das nur vom USB-A-Stecker in der Buchse des Druckers gehalten wird und flach an
+der Seitenwand liegt. Es ist so knapp wie möglich um Adapter, Pi, Stecker und Kabel gebaut:
+Außenmaße 49 × 99,3 × 30 mm (B × H × T), Pi hochkant, vier Status-LEDs als Reihe unten mittig im Deckel. Die Oberkante
+liegt direkt über dem Winkeladapter, rund 12 mm unter der Oberkante des schwarzen Sockels; die
+Unterkante 111 mm darunter, 9 mm über der Tischplatte (Sockel-Oberkante bis Tisch: 120 mm,
+Parameter `table_z` – das Makro bricht ab, wenn das Gehäuse den Tisch erreichen würde). Von außen
+gesehen liegt der Schalter des Druckers links neben dem Gehäuse. Die Antennenbuchse sitzt hinten
+in der Oberseite; die Paddelantenne (Knickgelenk) steht von dort senkrecht nach oben, neben der
+Haube, bis etwa 155 mm über den Sockel. Mit dem Gelenk lässt sie sich nach vorne oder hinten
+entlang der Wand abknicken (Parameter `ant_angle`).
 
 - [`gehaeuse/gehaeuse.py`](gehaeuse/gehaeuse.py): parametrisches FreeCAD-Makro, alle Maße
-  stehen oben im Dictionary `P`. Ausführen erzeugt das Modell neu, speichert
-  `gehaeuse_usb_stick.FCStd` und exportiert die STL-Dateien.
+  stehen oben im Dictionary `P`. Die Außenmaße rechnet `layout()` daraus aus (nur die Vorderkante
+  `x_min` ist fest). Ausführen erzeugt das Modell neu, speichert `gehaeuse_usb_stick.FCStd` und
+  exportiert die STL-Dateien.
 - [`gehaeuse/stl/`](gehaeuse/stl): `Unterteil.stl`, `Deckel.stl`, `Klemme.stl`
-- Im FreeCAD-Dokument zeigt die Gruppe „Platzhalter“ Druckerwand, Schalter, Pi, Winkeladapter,
-  Kabelstecker, Antennenbuchse, Antenne, U.FL-Stecker, Pigtail (15 cm, als Schlaufe hinter dem
-  Pi) und LEDs zur Kontrolle (wird nicht exportiert).
+- Im FreeCAD-Dokument zeigt die Gruppe „Platzhalter“ Druckerwand, Tisch, Schalter, Pi mit
+  SD-Karte, Winkeladapter, Kabel mit beiden Steckern und Knickschutztüllen, Antennenbuchse,
+  Antenne, U.FL-Stecker, Pigtail (15 cm, als Wendel hinter dem Pi), Schrauben und LEDs zur
+  Kontrolle (wird nicht exportiert). Beim Ausführen meldet das Makro Außenmaße, Kabellänge und
+  kleinsten Biegeradius des Kabels.
 - Als Pi-Platzhalter dient `gehaeuse/Raspberry Pi Zero 2 W (vereinfacht).step`, falls vorhanden
   (Parameter `pi_step`), sonst ein Quader mit den Montagelöchern. Die vereinfachte Fassung ist aus
   dem Originalmodell `gehaeuse/Raspberry Pi Zero 2 W.STEP` (13 MB, Quelle:
@@ -100,42 +105,46 @@ anders knicken (Parameter `ant_angle`).
 
 **Verbindung zum Drucker:** Ein 90°-Winkeladapter USB-A-Stecker → USB-A-Buchse steckt in der
 Druckerbuchse. Sein Körper liegt in Steckrichtung (ragt ca. 17 mm von der Wand weg), die Buchse
-zeigt nach unten. Von unten steckt ein kurzes Kabel mit geraden Steckern (USB-A → Micro-USB) im
-Adapter; es läuft hinter dem Pi zu dessen Datenbuchse. Der Pi liegt deshalb vor dem Adapter.
+zeigt nach unten. Von unten steckt ein Kabel im Adapter: gerader USB-A-Stecker →
+Micro-USB-**Winkelstecker** mit Abgang nach unten, 11 cm zwischen den Knickschutztüllen, ca.
+5,5 mm dick. Es läuft vom A-Stecker senkrecht hinter dem Pi hinab, als weiter U-Bogen (Radius
+ca. 12 mm, im Modell mindestens 9 mm) unter dem Pi hindurch und neben der Platine senkrecht
+hinauf in den Winkelstecker. Der Pi liegt deshalb vor dem Adapter. Für eine engere Schlaufe ist
+das Kabel zu dick und für den direkten Weg zu lang – daher die Höhe des Gehäuses.
 
 **Halt des Adapters:** Sein Stecker ragt durch eine Öffnung in einer 1 mm dünnen Lippe der
 Rückwand, die Stirnseite des Körpers liegt dahinter in einer Tasche. Ein Käfig führt den Körper
-seitlich und oben. Beim Abziehen nimmt die Lippe den Adapter mit, beim Aufstecken drückt die
-Klemme (2× M2,5) auf seine Rückseite. Die Lippe kostet 1 mm Einstecktiefe: Steckt der Adapter
-dadurch nicht sicher, `lip` verkleinern (z. B. 0,6 mm) oder auf 0 setzen und den Adapter
+seitlich, oben liegt die Deckenwand des Gehäuses auf. Beim Abziehen nimmt die Lippe den Adapter
+mit. Beim Aufstecken drückt die Klemme auf seine Rückseite: eine 2-mm-Platte zwischen Adapter und
+Pi, gehalten von den beiden oberen Pi-Schrauben. Die Lippe kostet 1 mm Einstecktiefe: Steckt der
+Adapter dadurch nicht sicher, `lip` verkleinern (z. B. 0,6 mm) oder auf 0 setzen und den Adapter
 zusätzlich einkleben.
 
 **Befestigungen** (gedruckt in PCTG, alle Gewinde als Einschmelzgewinde):
 
 | Was | Schrauben | Einsätze | Ausführung |
 |---|---|---|---|
-| Pi | 4× M2,5 × 10, Panhead | 4× M2,5 × 5 | Abstandshalter Ø 6,5 mm, 19,5 mm hoch, mit Fußkegel Ø 8 mm; Einsatz oben, darunter Freiraum für das Schraubenende |
-| Klemme | 2× M2,5 × 10, Panhead | 2× M2,5 × 5 | Säulen Ø 6,5 mm neben dem Buchsenturm (unter dem Adapterkörper); Platte 2 mm |
-| Deckel hinten | 2× M3 Senkkopf, 8 mm (10 und 12 mm passen auch) | 2× M3 × 6 | Dome Ø 7,5 mm in den hinteren Ecken; Senkung im 3 mm dicken Deckel, Kopf bündig |
+| Pi unten | 2× M2,5 × 10, Panhead | 2× M2,5 × 5 | Abstandshalter Ø 6,5 mm, 17,2 mm hoch, mit Fußkegel Ø 8 mm; Einsatz oben, darunter Freiraum für das Schraubenende |
+| Pi oben + Klemme | 2× M2,5 × 10, Panhead | 2× M2,5 × 5 | Schraube geht durch Pi und Klemme in die Abstandshalter neben dem Adapterkörper; diese enden an der Rückseite des Adapters |
+| Deckel | 2× M3 Senkkopf, 8 mm (10 und 12 mm passen auch) | 2× M3 × 6 | oben hinten ein kurzer Dom an der hinteren Wand (Unterseite 45° schräg, druckt ohne Stütze), unten vorne ein Dom in der Ecke (hinten unten läuft das Kabel); Senkung im 3 mm dicken Deckel, Kopf bündig |
 | Deckel vorne | – | – | 2 Haken: Zunge innen an der vorderen Wand, Nase rastet in ein Fenster der Wand |
 
-Vorne ist kein Platz für Dome: Der Pi liegt dort direkt an der Wand. Den Deckel deshalb vorne
-zuerst einhaken (Haken in die Fenster), dann hinten absenken und verschrauben. Die Bohrungen für
+Neben dem Pi ist vorne kein Platz für Dome: Er liegt dort direkt an der Wand. Den Deckel deshalb
+vorne zuerst einhaken (Haken in die Fenster), dann absenken und verschrauben. Die Bohrungen für
 die Einsätze (`insert_m25_d` = 3,6 mm, `insert_m3_d` = 4,0 mm) an die Angaben des Herstellers
-anpassen. Die Gruppe „Platzhalter“ enthält alle Schrauben zur Kontrolle der Kopffreiheit
-(Panheads der Klemme 0,5 mm unter der Platine).
+anpassen. Die Gruppe „Platzhalter“ enthält alle Schrauben zur Kontrolle von Kopffreiheit und Länge.
 
 **Teile:**
 
 | Teil | Hinweis |
 |---|---|
 | USB-Winkeladapter A-Stecker → A-Buchse, 90°, Buchse zeigt im Drucker nach unten | Fotos mit Lineal: `ref/USB-Winkeladapter_*.JPEG` (nur lokal) |
-| USB-Kabel A → Micro-USB, gerade Stecker, ca. 15–20 cm | Datenkabel, kein reines Ladekabel |
-| RP-SMA-Einbaubuchse mit U.FL-Pigtail, 15 cm | Bohrung 6,5 mm mit Abflachung in der hinteren Seitenwand |
+| USB-Kabel A (gerade) → Micro-USB-Winkelstecker, Abgang nach unten, 11 cm zwischen den Tüllen | Datenkabel, kein reines Ladekabel. Stecker im Modell nach Fotos mit Lineal; ein anderes Kabel: `cable_len`, `cable_d` und die Steckermaße anpassen, das Makro passt die Höhe an |
+| RP-SMA-Einbaubuchse mit U.FL-Pigtail, 15 cm | Bohrung 6,5 mm mit Abflachung in der Oberseite |
 | Paddelantenne 2,4 GHz mit Knickgelenk, RP-SMA, ca. 165 mm | Fotos: `ref/Antenne_*.JPEG` (nur lokal) |
-| 6× Schraube M2,5 × 10, Panhead + 6 Einschmelzgewinde M2,5 × 5 | Pi (4), Klemme (2) |
-| 2× Schraube M3 × 8, Senkkopf + 2 Einschmelzgewinde M3 × 6 | Deckel hinten |
-| 3 LEDs 3 mm (rot, gelb, grün) mit Vorwiderständen, Litze | siehe [Status-LEDs](#status-leds) |
+| 4× Schraube M2,5 × 10, Panhead + 4 Einschmelzgewinde M2,5 × 5 | Pi (oben zugleich Klemme) |
+| 2× Schraube M3 × 8, Senkkopf + 2 Einschmelzgewinde M3 × 6 | Deckel |
+| 4 LEDs 3 mm (rot, grün, gelb, blau) mit Vorwiderständen, Litze | siehe [Status-LEDs](#status-leds) |
 
 **Vor dem Druck nachmessen** und in `P` anpassen. Diese Werte sind aus dem Foto geschätzt bzw.
 Standardwerte:
@@ -143,56 +152,92 @@ Standardwerte:
 | Parameter | Wert | Was |
 |---|---|---|
 | `socket_z` | −17 mm | Buchsenmitte unter der Sockel-Oberkante |
-| `x_min` / `x_max` | −18 / +46 mm | Gehäusekanten relativ zur Buchsenmitte (+ = nach hinten); Schalter ca. 36 mm davor, Hinterkante ca. 55 mm dahinter |
+| `table_z` | −120 mm | Tischplatte unter der Sockel-Oberkante (gemessen) |
+| `x_min` | −18 mm | Vorderkante relativ zur Buchsenmitte; Schalter ca. 36 mm davor. Die Hinterkante (+31 mm) ergibt sich aus dem Winkelstecker |
 | `shell_w`, `shell_h`, `shell_len` | 12 × 4,5 × 12 mm | Stecker des Winkeladapters (Norm) |
-| `adapter_l`, `adapter_w`, `adapter_h` | 16,2 × 16,8 × 6,0 mm | Körper des Winkeladapters (Länge in Steckrichtung × Breite × Höhe) |
+| `adapter_l`, `adapter_w`, `adapter_h` | 16,2 × 16,8 × 6,0 mm | Körper des Winkeladapters (Länge in Steckrichtung × Breite × Höhe). `adapter_l` bestimmt, wo Klemme und Pi liegen, `adapter_h` die Oberkante des Gehäuses |
 | `tower_l`, `tower_w`, `tower_h`, `tower_offset` | 10 × 16 × 9 mm, 0,5 mm | Buchsenturm unter dem Körper, Abstand vom hinteren Ende |
-| `cable_a_w`, `cable_a_t`, `cable_a_len` | 16 × 8 × 25 mm | Umspritzung des A-Steckers am Kabel |
-| `micro_w`, `micro_t`, `micro_len` | 10,5 × 7 × 20 mm | Umspritzung des Micro-USB-Steckers; mit Biegeradius bestimmt sie `x_max` |
-| `sma_hole`, `sma_flat`, `sma_y`, `sma_z` | 6,5 / 5,9 mm, Lage 15 / −64 mm | Einbaubuchse: Bohrung und Lage in der hinteren Seitenwand |
+| `cable_len`, `cable_d` | 110 / 5,5 mm | Kabel zwischen den Tüllen (gemessen) und Durchmesser (aus Foto) – bestimmen die Höhe des Gehäuses |
+| `cable_a_w`, `cable_a_len`, `a_boot_*` | 15,7 × 22 mm, Tülle 10,5 mm, Ø 9,6 → 7,8 | A-Stecker (Foto); Dicke `cable_a_t` 8 mm geschätzt |
+| `micro_*` | Überstand 12,5, über/unter der Mitte 5,2 / 8, Tülle Ø 8,2 × 9,3 mm | Winkelstecker (Foto); Dicke `micro_t` 8,2 mm geschätzt – bestimmt die Tiefe, der Überstand die Breite |
+| `sma_hole`, `sma_flat`, `sma_x`, `sma_y` | 6,5 / 5,9 mm, Lage 19,3 / 9,5 mm | Einbaubuchse: Bohrung und Lage in der Oberseite |
 | `ant_*` | Ø 13,2 / Gelenk bei 31 mm / Paddel 17,7 × 9 mm, 165 mm lang | Antenne; Paddeldicke nicht fotografiert |
 
-**Montage:** Einschmelzgewinde einsetzen (4 Abstandshalter, 2 Säulen, 2 Deckeldome) →
-Winkeladapter von innen in den Käfig legen (Stecker durch die Lippe, Buchse nach unten), Klemme
-verschrauben → Kabel unten in den Adapter stecken → Pi aufschrauben →
-Micro-USB-Stecker in die Datenbuchse („USB“) → Antennenbuchse hinten unten einsetzen (Bund
-innen, Mutter außen), Pigtail als Schlaufe hinter dem Pi auf
-die U.FL-Buchse → LEDs von innen in die Hülsen im Deckel stecken (Kragen liegt innen an, mit einem
-Tropfen Heißkleber sichern) und anschließen → Kabel einlegen, Deckel vorne einhaken, hinten
-verschrauben. Die SD-Karte
-ist durch den Schlitz unten mit einer Pinzette erreichbar.
+**Montage:** Einschmelzgewinde einsetzen (4 Abstandshalter, 2 Deckeldome) → Antennenbuchse oben
+einsetzen (Bund innen, Mutter außen) → Winkeladapter von innen in den Käfig legen (Stecker durch
+die Lippe, Buchse nach unten) → Kabel unten in den Adapter stecken → Klemme auf die Rückseite des
+Adapters legen → Pi auflegen und mit 4 Schrauben festschrauben (die oberen beiden halten die
+Klemme) → Winkelstecker in die Datenbuchse („USB“), Kabelbogen unter den Pi legen → Pigtail
+auf die U.FL-Buchse, unter dem Winkelstecker um die Platinenkante und als Wendel hinter den Pi →
+LEDs von innen in den Halter unten im Deckel stecken (Kragen liegt in der Nut innen am Deckel an,
+mit einem Tropfen Heißkleber sichern) und mit Litze an die Stiftleiste anschließen; den
+Kabelbogen darunter bei Bedarf etwas nach unten drücken → Deckel vorne einhaken und
+verschrauben. An die SD-Karte kommt man nur bei abgenommenem Deckel (der frühere Schlitz im Boden
+liegt jetzt fast 3 cm unter der Karte, darüber läuft das Kabel; `sd_slot_w` > 0 schaltet ihn
+wieder ein).
 
 **Druck:** Unterteil mit der Rückwand nach unten, Deckel mit der Außenseite nach unten, Klemme
 flach. Material: PCTG (FDM); kein Filament mit Metall- oder Carbonanteil (WLAN). Die Haken
 des Deckels stehen beim Druck senkrecht nach oben; ihre 1-mm-Nase druckt ohne Stützmaterial.
 
-Nicht verifiziert: Das Gehäuse ist noch nicht gedruckt und nicht am Drucker anprobiert.
+Nicht verifiziert: Das Gehäuse ist noch nicht gedruckt und nicht am Drucker anprobiert. Der
+Kabelverlauf ist ein Modell – ein echtes Kabel legt sich etwas anders. Ob die
+senkrechte Antenne beim Abnehmen der Haube stört, am Drucker prüfen (sie steht 3–16 mm vor der
+Wand).
 
 ### Status-LEDs
 
-| LED | Bedeutung | Anschluss |
-|---|---|---|
-| Rot | Stromversorgung aktiv | Pin 1 (3,3 V) → 470 Ω → LED → GND (Pin 6), ohne Software |
-| Gelb | WLAN verbunden | GPIO17 (Pin 11) → 470 Ω → LED → GND (Pin 9) |
-| Grün | Simulator läuft; **blinkt**, wenn die letzte Übernahme fehlgeschlagen ist | GPIO27 (Pin 13) → 470 Ω → LED → GND (Pin 14) |
+Im Deckel sitzen vier LEDs als waagerechte Reihe unten mittig, von außen gesehen von links nach
+rechts rot, grün, gelb, blau (Bohrungen Ø 3 mm, 4 mm Mittenabstand).
+
+| LED | Bedeutung | Geschaltet von | Anschluss |
+|---|---|---|---|
+| Rot | Strom | – (direkt an 3,3 V) | Pin 1 (3,3 V) → 470 Ω → LED → GND (Pin 6) |
+| Grün | Zugriff auf die SD-Karte (flackert beim Lesen und Schreiben) | Kernel, Trigger `mmc0` | GPIO27 (Pin 13) → 470 Ω → LED → GND (Pin 14) |
+| Gelb | WLAN verbunden | Dienst `usb-stick-leds` | GPIO17 (Pin 11) → 470 Ω → LED → GND (Pin 9) |
+| Blau | **blinkt** (1 s an, 1 s aus), solange der USB-Stick-Simulator läuft | Dienst `usb-stick-leds` | GPIO22 (Pin 15) → 100 Ω → LED → GND (Pin 20) |
 
 Pin-Nummern = Stiftleiste des Pi (Pin 1 ist die eckige Lötöse). Bei der LED ist das lange Bein
 die Anode (+), es zeigt zum Widerstand bzw. GPIO. 470 Ω ergeben etwa 2–3 mA – bei normalen
-3-mm-LEDs gut sichtbar und weit unter der Belastungsgrenze der GPIOs. Für die grüne LED eine
-„klassische“ grüne (ca. 2,1 V, 565–570 nm) nehmen: Reingrüne/blaugrüne LEDs brauchen etwa 3 V und
-leuchten an 3,3 V kaum (dann 100 Ω).
+3-mm-LEDs gut sichtbar und weit unter der Belastungsgrenze der GPIOs. Blaue LEDs brauchen etwa
+3 V und leuchten an 3,3 V mit 470 Ω kaum, deshalb 100 Ω. Für die grüne LED eine „klassische“
+grüne (ca. 2,1 V, 565–570 nm) nehmen: Reingrüne/blaugrüne LEDs brauchen ebenfalls etwa 3 V (dann
+auch 100 Ω).
 
-Gelb und Grün schaltet der eigene Dienst `usb-stick-leds` (getrennt vom Simulator, damit Gelb das
-WLAN auch anzeigt, wenn der Simulator steht). Er fragt jede Sekunde ab:
+**Grün** schaltet der Kernel selbst, ohne Software: `install.sh` trägt dafür über
+`deploy/enable-leds.sh` eine Zeile in `config.txt` ein (wirksam nach dem Neustart):
+
+```
+dtoverlay=gpio-led,gpio=27,label=usbstick-sd,trigger=mmc0
+```
+
+Grün zeigt jeden Zugriff auf die SD-Karte: das Bauen eines Images, aber auch Lesezugriffe des
+Druckers, soweit sie nicht aus dem Zwischenspeicher bedient werden. Anderer GPIO: die Zeile in
+`config.txt` von Hand ändern (`install.sh` erkennt sie am Label und lässt sie stehen). Eine
+Zeile mit `label=usbstick-running` aus einer kurzzeitigen Zwischenversion (Gelb als Kernel-LED)
+entfernt das Skript, weil sie GPIO17 für den Dienst blockieren würde.
+
+**Gelb und Blau** schaltet der eigene Dienst `usb-stick-leds` (getrennt vom Simulator, damit
+Gelb das WLAN auch anzeigt, wenn der Simulator steht). Er fragt jede Sekunde ab:
 
 - **Gelb:** `/sys/class/net/wlan0/operstate` ist `up` (mit dem Access Point verbunden)
-- **Grün:** `/health` des Simulators antwortet; steht `/api/status` auf Phase `error`, blinkt Grün
+- **Blau:** `/health` des Simulators antwortet – dann blinkt Blau; hängt oder steht der
+  Simulator, bleibt Blau aus
 
 Geschaltet wird mit `pinctrl` (Raspberry Pi OS ab Bookworm). `install.sh` richtet den Dienst ein
 und startet ihn neu – anders als der Simulator darf er jederzeit neu starten. GPIOs ändern oder
-eine LED weglassen: `USBSTICK_LED_WLAN_GPIO` / `USBSTICK_LED_RUN_GPIO` in
-`/etc/usb-stick-simulator.env` (`off` = keine LED), danach `sudo systemctl restart usb-stick-leds`.
-Log: `journalctl -u usb-stick-leds -f`.
+eine LED weglassen: `USBSTICK_LED_WLAN_GPIO` / `USBSTICK_LED_SERVICE_GPIO` in
+`/etc/usb-stick-simulator.env` (`off` = keine LED; 27 gehört Grün), Schnittstelle:
+`USBSTICK_LED_INTERFACE`, Blinktakt: `USBSTICK_LED_INTERVAL`; danach
+`sudo systemctl restart usb-stick-leds`. Log: `journalctl -u usb-stick-leds -f`.
+
+Eine fehlgeschlagene Übernahme zeigen die LEDs nicht an (früher blinkte dafür Grün) – sie steht
+in der Web-Oberfläche.
+
+Nicht verifiziert: Die Kernel-LED (Grün) ist noch nicht auf dem Pi ausprobiert. Leuchtet sie
+nicht, zeigt `ls /sys/class/leds`, ob `usbstick-sd` angelegt wurde, und
+`cat /sys/class/leds/usbstick-sd/trigger`, welche Trigger es gibt (die SD-Karte ist beim Zero
+2 W `mmc0`).
 
 ## Pi einrichten (Raspberry Pi Imager)
 
@@ -453,10 +498,11 @@ usbstick/
   image.py      FAT32-Image bauen und prüfen (mkfs.vfat, mcopy, mdir), Manifest
   gadget.py     ConfigfsGadget (Kernel, Loop-Gerät, Lesezähler), FakeGadget
   manager.py    Ablauf: Änderungen → Image bauen → auf Leerlauf warten → tauschen
-  leds.py       Status-LEDs (eigener Dienst): gelb = WLAN, grün = Simulator läuft
+  leds.py       Status-LEDs (eigener Dienst): gelb = WLAN, blau blinkt = Simulator läuft
   server.py     HTTP-Server und API (http.server)
   web/index.html  Oberfläche
-deploy/         install.sh, enable-dwc2.sh, systemd-Units (Simulator, LEDs), Beispielkonfiguration
+deploy/         install.sh, enable-dwc2.sh, enable-leds.sh (grün in config.txt),
+                systemd-Units (Simulator, LEDs), Beispielkonfiguration
 gehaeuse/       FreeCAD-Makro, Modell und STL des Aufsteckgehäuses
 tests/          unittest
 ```
