@@ -197,6 +197,57 @@ rechts rot, grün, gelb, blau (Bohrungen Ø 3 mm, 4 mm Mittenabstand).
 | Gelb | WLAN verbunden | Dienst `usb-stick-leds` | GPIO17 (Pin 11) → 470 Ω → LED → GND (Pin 9) |
 | Blau | **blinkt** (1 s an, 1 s aus), solange der USB-Stick-Simulator läuft | Dienst `usb-stick-leds` | GPIO22 (Pin 15) → 100 Ω → LED → GND (Pin 20) |
 
+#### Verkabelung an der 40-poligen Stiftleiste
+
+Lage der Stiftleiste – Pi von oben (Bauteilseite), `X` = belegt, `o` = frei:
+
+```
++----------------------------------------------------------+
+|      2 o o X o o o X o o X o o o o o o o o o o 40        |
+|      1 X o o o X X X X o o o o o o o o o o o o 39        |
+|                                                          |
+|SD-Karte           Raspberry Pi Zero 2 W                  |
+|                                                          |
+|         mini-HDMI                     USB   PWR          |
++----------------------------------------------------------+
+```
+
+Pin 1 liegt an der Seite der SD-Karte in der inneren Reihe (eckige Lötöse), die geraden Pins
+liegen am Platinenrand. Belegt sind nur Pins aus der ersten Hälfte (1–20):
+
+```
+                               Pin           Pin
+                                   +-------+
+Rot  + über 470 Ohm  --> 3,3 V   1 | X   o | 2   5 V
+                         GPIO2   3 | o   o | 4   5 V
+                         GPIO3   5 | o   X | 6   GND     <-- Rot  - direkt
+                         GPIO4   7 | o   o | 8   GPIO14
+Gelb - direkt        --> GND     9 | X   o | 10  GPIO15
+Gelb + über 470 Ohm  --> GPIO17 11 | X   o | 12  GPIO18
+Grün + über 470 Ohm  --> GPIO27 13 | X   X | 14  GND     <-- Grün - direkt
+Blau + über 100 Ohm  --> GPIO22 15 | X   o | 16  GPIO23
+                         3,3 V  17 | o   o | 18  GPIO24
+                         GPIO10 19 | o   X | 20  GND     <-- Blau - direkt
+                                21 | o   o | 22
+                                   :  ...  :
+                                39 | o   o | 40
+                                   +-------+
+                                     ^   ^
+                                 innen   Platinenrand
+```
+
+Jede LED ist ein eigener Stromkreis (`+` = Anode, langes Bein; `-` = Kathode, kurzes Bein an
+der abgeflachten Seite des Kragens):
+
+```
+Rot   Pin  1 (3,3 V)  ---[ 470 Ohm ]---(+ LED -)---  Pin  6 (GND)
+Grün  Pin 13 (GPIO27) ---[ 470 Ohm ]---(+ LED -)---  Pin 14 (GND)
+Gelb  Pin 11 (GPIO17) ---[ 470 Ohm ]---(+ LED -)---  Pin  9 (GND)
+Blau  Pin 15 (GPIO22) ---[ 100 Ohm ]---(+ LED -)---  Pin 20 (GND)
+```
+
+Der Widerstand darf auch auf der GND-Seite sitzen; wichtig ist nur die Richtung der LED.
+
 Pin-Nummern = Stiftleiste des Pi (Pin 1 ist die eckige Lötöse). Bei der LED ist das lange Bein
 die Anode (+), es zeigt zum Widerstand bzw. GPIO. 470 Ω ergeben etwa 2–3 mA – bei normalen
 3-mm-LEDs gut sichtbar und weit unter der Belastungsgrenze der GPIOs. Blaue LEDs brauchen etwa
