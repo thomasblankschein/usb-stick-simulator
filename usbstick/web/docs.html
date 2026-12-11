@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API – USB-Stick-Simulator</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1d2330; --muted: #667085; --line: #e3e6eb;
+    --accent: #2563eb; --ok: #16803c; --warn: #b45309; --err: #c0262d; --chip: #eef1f5; --code: #f0f2f5;
+    --get: #2563eb; --put: #b45309; --post: #16803c; --delete: #c0262d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --card: #1b2029; --text: #e7eaf0; --muted: #98a2b3; --line: #2b3240;
+      --accent: #5b8cff; --ok: #4ade80; --warn: #fbbf24; --err: #f87171; --chip: #252c38; --code: #141820;
+      --get: #5b8cff; --put: #fbbf24; --post: #4ade80; --delete: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 26px 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 6px; }
+  .links { font-size: .9rem; margin: 0 0 16px; }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .85rem; }
+  code { background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 6px 0 0;
+        overflow: auto; max-height: 360px; white-space: pre-wrap; word-break: break-word; }
+  details.op { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
+  details.op > summary { list-style: none; cursor: pointer; padding: 10px 14px; display: flex; gap: 10px;
+                         align-items: center; flex-wrap: wrap; }
+  details.op > summary::-webkit-details-marker { display: none; }
+  details.op[open] > summary { border-bottom: 1px solid var(--line); }
+  .method { font: 700 .75rem ui-monospace, Consolas, monospace; color: #fff; border-radius: 5px; padding: 3px 0;
+            width: 62px; text-align: center; flex: none; }
+  .m-get { background: var(--get); } .m-put { background: var(--put); }
+  .m-post { background: var(--post); } .m-delete { background: var(--delete); }
+  @media (prefers-color-scheme: dark) { .method { color: #12151b; } }
+  .path { font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
+  .summary { color: var(--muted); }
+  .lock { margin-left: auto; font-size: .8rem; color: var(--muted); }
+  .body { padding: 12px 14px 14px; }
+  .desc { margin: 0 0 10px; }
+  .param { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; align-items: center; margin: 8px 0; }
+  .param label { font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+  .param label small { display: block; font-family: system-ui, sans-serif; color: var(--muted); }
+  .param .hint { grid-column: 2; font-size: .8rem; color: var(--muted); margin-top: -4px; }
+  input[type=text], select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px;
+                             background: var(--bg); color: var(--text); width: 100%; }
+  .actions { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--chip); color: var(--text);
+           padding: 6px 14px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .result { margin-top: 12px; }
+  .status { font-weight: 600; }
+  .s2 { color: var(--ok); } .s4, .s5, .s0 { color: var(--err); }
+  .muted { color: var(--muted); font-size: .85rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: left; padding: 6px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; border-top: none; }
+  td.t { font-family: ui-monospace, Consolas, monospace; }
+  td.t:first-child { white-space: nowrap; }
+  .schema td:nth-child(2) { width: 34%; }
+  .resp td:first-child { font-family: ui-monospace, Consolas, monospace; width: 60px; }
+  .schema { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .schema h3 { margin: 0 0 6px; font-size: .95rem; font-family: ui-monospace, Consolas, monospace; }
+  .req { color: var(--err); }
+  .warn { color: var(--warn); }
+  #load-err { color: var(--err); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">API</h1>
+  <p class="sub" id="info">Lade Beschreibung …</p>
+  <p class="links"><a href="/">← Web-Oberfläche</a> · <a href="/api/openapi.json">openapi.json</a>
+    (OpenAPI 3.1, z. B. für Postman, Bruno oder Swagger-Editor)</p>
+  <p id="load-err" hidden></p>
+
+  <h2>Endpunkte</h2>
+  <div id="ops"></div>
+
+  <h2>Datenstrukturen</h2>
+  <div id="schemas"></div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Kleines Markdown: `code` und **fett**
+const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+const el = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); Object.assign(e, attrs); if (html) e.innerHTML = html; return e; };
+
+let spec = null;
+
+function resolve(schema) {
+  if (schema && schema.$ref) return spec.components.schemas[schema.$ref.split("/").pop()];
+  return schema || {};
+}
+
+function typeText(s) {
+  if (!s) return "";
+  if (s.$ref) return s.$ref.split("/").pop();
+  if (s.type === "array") return typeText(s.items) + "[]";
+  let t = Array.isArray(s.type) ? s.type.join(" | ") : (s.type || "");
+  if (s.format) t += ` (${s.format})`;
+  if (s.enum) t += ": " + s.enum.join(", ");
+  if (s.const !== undefined) t += " = " + JSON.stringify(s.const);
+  return t;
+}
+
+function fmtBytes(n) {
+  return n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB";
+}
+
+function shellQuote(s) { return '"' + String(s).replace(/(["\\$`])/g, "\\$1") + '"'; }
+
+function curlFor(method, url, file) {
+  const parts = ["curl"];
+  if (spec.security && spec.security.length) parts.push("-u BENUTZER");
+  if (method === "PUT") parts.push("-T " + shellQuote(file ? file.name : "datei.pm3"));
+  else if (method !== "GET") parts.push("-X " + method);
+  parts.push(shellQuote(new URL(url, location.href).href));
+  return parts.join(" ");
+}
+
+function renderOp(path, method, op) {
+  const d = el("details", { className: "op" });
+  const secured = op.security === undefined ? !!(spec.security && spec.security.length) : op.security.length > 0;
+  d.appendChild(el("summary", {}, `<span class="method m-${method}">${method.toUpperCase()}</span>`
+    + `<span class="path">${esc(path)}</span><span class="summary">${esc(op.summary)}</span>`
+    + (secured ? `<span class="lock" title="HTTP Basic">Anmeldung</span>` : "")));
+  const body = el("div", { className: "body" });
+  if (op.description) body.appendChild(el("p", { className: "desc" }, md(op.description)));
+
+  const inputs = [];
+  for (const p of op.parameters || []) {
+    const row = el("div", { className: "param" });
+    row.appendChild(el("label", {}, esc(p.name) + (p.required ? ' <span class="req">*</span>' : "")
+      + `<small>${esc(p.in === "path" ? "im Pfad" : "Query")}</small>`));
+    let input;
+    if (p.schema && p.schema.enum) {
+      input = el("select");
+      for (const v of p.schema.enum) input.appendChild(el("option", { value: v, textContent: v, selected: v === p.schema.default }));
+    } else {
+      input = el("input", { type: "text", placeholder: p.example || "" });
+    }
+    row.appendChild(input);
+    if (p.description) row.appendChild(el("div", { className: "hint" }, md(p.description)));
+    body.appendChild(row);
+    inputs.push({ p, input });
+  }
+
+  let fileInput = null;
+  const content = op.requestBody && op.requestBody.content;
+  if (content && content["application/octet-stream"]) {
+    const row = el("div", { className: "param" });
+    row.appendChild(el("label", {}, 'Body <span class="req">*</span><small>Rohdaten</small>'));
+    fileInput = el("input", { type: "file" });
+    row.appendChild(fileInput);
+    body.appendChild(row);
+    // Dateiname als Vorschlag für {name}
+    fileInput.addEventListener("change", () => {
+      const n = inputs.find((i) => i.p.name === "name" && i.p.in === "path");
+      if (n && fileInput.files[0] && !n.input.value) n.input.value = fileInput.files[0].name;
+    });
+  }
+
+  // Antworten
+  const resp = el("table", { className: "resp" });
+  resp.appendChild(el("tr", {}, "<th>Status</th><th>Bedeutung</th><th>Inhalt</th>"));
+  for (const [code, r] of Object.entries(op.responses || {})) {
+    const c = r.content ? Object.entries(r.content)[0] : null;
+    const what = c ? esc(c[0]) + (c[1].schema ? " · " + esc(typeText(c[1].schema)) : "") : "–";
+    resp.appendChild(el("tr", {}, `<td>${esc(code)}</td><td>${md(r.description)}</td><td>${what}</td>`));
+  }
+
+  const actions = el("div", { className: "actions" });
+  const run = el("button", { className: "primary", textContent: "Ausführen" });
+  actions.appendChild(run);
+  body.appendChild(actions);
+  const result = el("div", { className: "result" });
+  body.appendChild(result);
+  body.appendChild(el("div", { className: "muted", style: "margin-top:12px" }, "Mögliche Antworten"));
+  body.appendChild(resp);
+
+  run.addEventListener("click", async () => {
+    let url = path;
+    const query = new URLSearchParams();
+    for (const { p, input } of inputs) {
+      const v = input.value.trim();
+      if (p.required && !v) { input.focus(); result.innerHTML = `<span class="s4">${esc(p.name)} fehlt</span>`; return; }
+      if (p.in === "path") url = url.replace("{" + p.name + "}", encodeURIComponent(v));
+      else if (v && !(p.schema && v === p.schema.default)) query.set(p.name, v);
+    }
+    if (query.toString()) url += "?" + query;
+    const file = fileInput && fileInput.files[0];
+    if (fileInput && !file) { result.innerHTML = '<span class="s4">Datei auswählen</span>'; return; }
+    if (method === "post" && /^(1|true)$/.test(query.get("force") || "")
+        && !confirm("Mit force=1 wird der Stick sofort abgezogen – ein laufender Druck bricht ab. Trotzdem ausführen?")) return;
+    if (method === "delete" && !confirm("Datei wirklich löschen?")) return;
+
+    run.disabled = true;
+    result.innerHTML = '<span class="muted">läuft …</span>';
+    const t0 = performance.now();
+    try {
+      const res = await fetch(url, { method: method.toUpperCase(), body: file || undefined,
+                                     headers: file ? { "Content-Type": "application/octet-stream" } : {} });
+      const ms = Math.round(performance.now() - t0);
+      const ctype = res.headers.get("Content-Type") || "";
+      let text = await res.text();
+      if (ctype.includes("json") && text) { try { text = JSON.stringify(JSON.parse(text), null, 2); } catch (e) { /* roh zeigen */ } }
+      if (ctype.includes("text/html")) text = `(${fmtBytes(text.length)} HTML)`;
+      const doc = (op.responses || {})[String(res.status)];
+      result.innerHTML = `<div><span class="status s${String(res.status)[0]}">${res.status} ${esc(res.statusText)}</span>`
+        + ` <span class="muted">· ${ms} ms · ${esc(ctype || "kein Inhalt")}`
+        + (doc ? "" : ' · <span class="warn">Status nicht dokumentiert</span>') + "</span></div>"
+        + (text ? `<pre>${esc(text)}</pre>` : "")
+        + `<div class="muted" style="margin-top:8px">curl:</div><pre>${esc(curlFor(method.toUpperCase(), url, file))}</pre>`;
+    } catch (e) {
+      result.innerHTML = `<span class="status s0">Fehler: ${esc(e.message)}</span>`;
+    } finally {
+      run.disabled = false;
+    }
+  });
+
+  d.appendChild(body);
+  return d;
+}
+
+function renderSchema(name, s) {
+  const box = el("div", { className: "schema" });
+  box.appendChild(el("h3", { textContent: name }));
+  const t = el("table");
+  t.appendChild(el("tr", {}, "<th>Feld</th><th>Typ</th><th>Bedeutung</th>"));
+  const req = new Set(s.required || []);
+  for (const [k, v] of Object.entries(s.properties || {})) {
+    t.appendChild(el("tr", {}, `<td class="t">${esc(k)}${req.has(k) ? "" : " <small>(optional)</small>"}</td>`
+      + `<td class="t">${esc(typeText(v))}</td><td>${md(v.description || "")}</td>`));
+  }
+  box.appendChild(t);
+  return box;
+}
+
+(async () => {
+  try {
+    const res = await fetch("/api/openapi.json");
+    if (!res.ok) throw new Error(`openapi.json: ${res.status} ${res.statusText}`);
+    spec = await res.json();
+  } catch (e) {
+    $("load-err").textContent = "Beschreibung nicht geladen: " + e.message;
+    $("load-err").hidden = false;
+    $("info").textContent = "";
+    return;
+  }
+  document.title = `API – ${spec.info.title}`;
+  $("title").textContent = `${spec.info.title} – API ${spec.info.version}`;
+  $("info").innerHTML = md(spec.info.description)
+    + (spec.security && spec.security.length ? " Anmeldung per HTTP Basic (der Browser schickt sie mit)." : "");
+  const order = ["get", "put", "post", "delete"];
+  for (const tag of spec.tags.map((t) => t.name)) {
+    for (const [path, item] of Object.entries(spec.paths)) {
+      for (const m of order) {
+        if (item[m] && (item[m].tags || [])[0] === tag) $("ops").appendChild(renderOp(path, m, item[m]));
+      }
+    }
+  }
+  for (const [name, s] of Object.entries(spec.components.schemas)) $("schemas").appendChild(renderSchema(name, s));
+})();
+</script>
+</body>
+</html>

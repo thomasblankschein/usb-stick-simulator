@@ -514,6 +514,18 @@ dem Stick“), Belegung, Upload per Drag & Drop und die Knöpfe „Jetzt überne
 | `DELETE` | `/api/files/<name>` | Datei löschen |
 | `POST` | `/api/apply` | sofort übernehmen; `?force=1` auch, wenn der Drucker gerade liest |
 | `GET` | `/health` | `ok` (ohne Anmeldung) |
+| `GET` | `/api/openapi.json` | formale Beschreibung der API (OpenAPI 3.1) |
+| `GET` | `/api/docs` | Testseite: alle Endpunkte mit Formularen zum Ausprobieren |
+
+**OpenAPI und Testseite:** `/api/openapi.json` beschreibt alle Endpunkte mit Parametern,
+Statuscodes und den JSON-Strukturen (`Status`, `FileInfo`, …); importierbar z. B. in Postman,
+Bruno oder den Swagger-Editor. Ist die Anmeldung eingeschaltet, enthält sie HTTP Basic als
+Sicherheitsschema. `/api/docs` (auch verlinkt unten in der Web-Oberfläche) baut aus dieser
+Beschreibung eine Testseite: Endpunkt aufklappen, Parameter eintragen bzw. Datei wählen,
+„Ausführen“ – angezeigt werden Status, Dauer, Antwort und der passende `curl`-Befehl. Löschen und
+`force=1` fragen vorher nach. Die Seite braucht kein Internet und keine fremden Bibliotheken.
+Die Beschreibung steht in `usbstick/openapi.py`; ein Test ruft jeden Endpunkt auf und prüft
+Statuscodes und Antworten gegen sie.
 
 Beispiel:
 
@@ -571,7 +583,9 @@ usbstick/
   manager.py    Ablauf: Änderungen → Image bauen → auf Leerlauf warten → tauschen
   leds.py       Status-LEDs (eigener Dienst): gelb = WLAN, blau blinkt = Simulator läuft
   server.py     HTTP-Server und API (http.server)
+  openapi.py    OpenAPI-3.1-Beschreibung der API
   web/index.html  Oberfläche
+  web/docs.html   Testseite für die API (/api/docs)
 deploy/         install.sh, enable-dwc2.sh, enable-leds.sh (grün in config.txt),
                 systemd-Units (Simulator, LEDs), Beispielkonfiguration
 gehaeuse/       FreeCAD-Makro, Modell und STL des Aufsteckgehäuses

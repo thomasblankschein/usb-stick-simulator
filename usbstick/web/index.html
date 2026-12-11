@@ -51,6 +51,7 @@
   .bar { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; margin: 6px 0 2px; }
   .bar > div { height: 100%; background: var(--ok); }
   .small { font-size: .85rem; color: var(--muted); }
+  a { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -87,7 +88,7 @@
     <table><tbody id="files"></tbody></table>
   </section>
 
-  <p class="small" id="foot"></p>
+  <p class="small"><span id="foot"></span> · <a href="/api/docs">API</a></p>
 </main>
 <script>
 "use strict";

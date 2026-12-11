@@ -7,6 +7,8 @@
   PUT    /api/files/<name> Datei hochladen (Rohdaten im Body, Content-Length Pflicht)
   DELETE /api/files/<name> Datei löschen
   POST   /api/apply        sofort übernehmen; ?force=1 auch wenn der Drucker gerade liest
+  GET    /api/openapi.json OpenAPI-3.1-Beschreibung (siehe openapi.py)
+  GET    /api/docs         Testseite, baut ihre Formulare aus /api/openapi.json
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import __version__
 from . import image as img
+from . import openapi
 from .config import Config
 from .library import InvalidName, Library, UploadIncomplete, sanitize_name
 from .manager import Manager
@@ -30,8 +33,8 @@ from .manager import Manager
 log = logging.getLogger(__name__)
 
 
-def _index_html() -> bytes:
-    return resources.files("usbstick").joinpath("web/index.html").read_bytes()
+def _web_file(name: str) -> bytes:
+    return resources.files("usbstick").joinpath("web", name).read_bytes()
 
 
 def make_handler(cfg: Config, library: Library, manager: Manager) -> type[BaseHTTPRequestHandler]:
@@ -39,6 +42,7 @@ def make_handler(cfg: Config, library: Library, manager: Manager) -> type[BaseHT
     if cfg.auth_enabled:
         token = base64.b64encode(f"{cfg.web_user}:{cfg.web_password}".encode()).decode()
         expected_auth = f"Basic {token}"
+    spec_json = json.dumps(openapi.spec(__version__, cfg.auth_enabled), ensure_ascii=False, indent=1).encode("utf-8")
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -97,7 +101,11 @@ def make_handler(cfg: Config, library: Library, manager: Manager) -> type[BaseHT
             if not self._authorized():
                 return
             if path in ("/", "/index.html"):
-                self._send(HTTPStatus.OK, _index_html(), "text/html; charset=utf-8")
+                self._send(HTTPStatus.OK, _web_file("index.html"), "text/html; charset=utf-8")
+            elif path == "/api/docs":
+                self._send(HTTPStatus.OK, _web_file("docs.html"), "text/html; charset=utf-8")
+            elif path == "/api/openapi.json":
+                self._send(HTTPStatus.OK, spec_json)
             elif path == "/api/status":
                 self._json(HTTPStatus.OK, {"version": __version__, **manager.status()})
             elif path == "/api/files":
