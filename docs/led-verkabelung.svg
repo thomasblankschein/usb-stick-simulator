@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 740" width="1000" height="740" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Verkabelung der Status-LEDs an der 40-poligen Stiftleiste des Raspberry Pi Zero 2 W</title>
+<rect width="1000" height="740" rx="12" fill="#ffffff"/>
+<rect x="20" y="340" width="960" height="320" rx="14" fill="#1d6b3a" stroke="#14502b" stroke-width="2"/>
+<rect x="163.0" y="638" width="80" height="30" rx="3" fill="#b0b6bb" stroke="#7d8489"/>
+<text x="203" y="630" font-size="12" text-anchor="middle" font-weight="normal" fill="#e8f5e9">mini-HDMI</text>
+<rect x="608.0" y="638" width="50" height="30" rx="3" fill="#b0b6bb" stroke="#7d8489"/>
+<text x="633" y="630" font-size="12" text-anchor="middle" font-weight="normal" fill="#e8f5e9">USB</text>
+<rect x="794.0" y="638" width="50" height="30" rx="3" fill="#b0b6bb" stroke="#7d8489"/>
+<text x="819" y="630" font-size="12" text-anchor="middle" font-weight="normal" fill="#e8f5e9">PWR</text>
+<rect x="12" y="455" width="26" height="90" rx="3" fill="#b0b6bb" stroke="#7d8489"/>
+<text x="52" y="505" font-size="12" text-anchor="middle" font-weight="normal" fill="#e8f5e9" transform="rotate(-90 52 505)">SD-Karte</text>
+<text x="560" y="366" font-size="12" text-anchor="start" font-weight="normal" fill="#c8e6c9">↑ Platinenrand (gerade Pins)</text>
+<rect x="58" y="378" width="880" height="88" rx="4" fill="#161616"/>
+<circle cx="80" cy="444" r="13" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+<rect x="72" y="436" width="16" height="16" fill="#d4a017"/>
+<circle cx="80" cy="400" r="8" fill="#d4a017"/>
+<circle cx="124" cy="444" r="8" fill="#d4a017"/>
+<circle cx="124" cy="400" r="8" fill="#d4a017"/>
+<circle cx="168" cy="444" r="8" fill="#d4a017"/>
+<circle cx="168" cy="400" r="13" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="168" cy="400" r="8" fill="#d4a017"/>
+<circle cx="212" cy="444" r="8" fill="#d4a017"/>
+<circle cx="212" cy="400" r="8" fill="#d4a017"/>
+<circle cx="256" cy="444" r="13" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="256" cy="444" r="8" fill="#d4a017"/>
+<circle cx="256" cy="400" r="8" fill="#d4a017"/>
+<circle cx="300" cy="444" r="13" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="300" cy="444" r="8" fill="#d4a017"/>
+<circle cx="300" cy="400" r="8" fill="#d4a017"/>
+<circle cx="344" cy="444" r="13" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="344" cy="444" r="8" fill="#d4a017"/>
+<circle cx="344" cy="400" r="13" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="344" cy="400" r="8" fill="#d4a017"/>
+<circle cx="388" cy="444" r="13" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="388" cy="444" r="8" fill="#d4a017"/>
+<circle cx="388" cy="400" r="8" fill="#d4a017"/>
+<circle cx="432" cy="444" r="8" fill="#d4a017"/>
+<circle cx="432" cy="400" r="8" fill="#d4a017"/>
+<circle cx="476" cy="444" r="8" fill="#d4a017"/>
+<circle cx="476" cy="400" r="13" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="476" cy="400" r="8" fill="#d4a017"/>
+<circle cx="520" cy="444" r="8" fill="#d4a017"/>
+<circle cx="520" cy="400" r="8" fill="#d4a017"/>
+<circle cx="564" cy="444" r="8" fill="#d4a017"/>
+<circle cx="564" cy="400" r="8" fill="#d4a017"/>
+<circle cx="608" cy="444" r="8" fill="#d4a017"/>
+<circle cx="608" cy="400" r="8" fill="#d4a017"/>
+<circle cx="652" cy="444" r="8" fill="#d4a017"/>
+<circle cx="652" cy="400" r="8" fill="#d4a017"/>
+<circle cx="696" cy="444" r="8" fill="#d4a017"/>
+<circle cx="696" cy="400" r="8" fill="#d4a017"/>
+<circle cx="740" cy="444" r="8" fill="#d4a017"/>
+<circle cx="740" cy="400" r="8" fill="#d4a017"/>
+<circle cx="784" cy="444" r="8" fill="#d4a017"/>
+<circle cx="784" cy="400" r="8" fill="#d4a017"/>
+<circle cx="828" cy="444" r="8" fill="#d4a017"/>
+<circle cx="828" cy="400" r="8" fill="#d4a017"/>
+<circle cx="872" cy="444" r="8" fill="#d4a017"/>
+<circle cx="872" cy="400" r="8" fill="#d4a017"/>
+<circle cx="916" cy="444" r="8" fill="#d4a017"/>
+<circle cx="916" cy="400" r="8" fill="#d4a017"/>
+<text x="174" y="366" font-size="12" text-anchor="start" font-weight="bold" fill="#ffffff">6 <tspan font-weight="normal">GND</tspan></text>
+<text x="350" y="366" font-size="12" text-anchor="start" font-weight="bold" fill="#ffffff">14 <tspan font-weight="normal">GND</tspan></text>
+<text x="482" y="366" font-size="12" text-anchor="start" font-weight="bold" fill="#ffffff">20 <tspan font-weight="normal">GND</tspan></text>
+<text x="80" y="366" font-size="12" text-anchor="middle" font-weight="normal" fill="#c8e6c9">2</text>
+<text x="916" y="366" font-size="12" text-anchor="middle" font-weight="normal" fill="#c8e6c9">40</text>
+<text x="84" y="476" font-size="12" text-anchor="end" font-weight="bold" fill="#ffffff" transform="rotate(-90 84 476)">1 <tspan font-weight="normal">· 3,3 V</tspan></text>
+<text x="260" y="476" font-size="12" text-anchor="end" font-weight="bold" fill="#ffffff" transform="rotate(-90 260 476)">9 <tspan font-weight="normal">· GND</tspan></text>
+<text x="304" y="476" font-size="12" text-anchor="end" font-weight="bold" fill="#ffffff" transform="rotate(-90 304 476)">11 <tspan font-weight="normal">· GPIO17</tspan></text>
+<text x="348" y="476" font-size="12" text-anchor="end" font-weight="bold" fill="#ffffff" transform="rotate(-90 348 476)">13 <tspan font-weight="normal">· GPIO27</tspan></text>
+<text x="392" y="476" font-size="12" text-anchor="end" font-weight="bold" fill="#ffffff" transform="rotate(-90 392 476)">15 <tspan font-weight="normal">· GPIO22</tspan></text>
+<text x="920" y="476" font-size="12" text-anchor="end" font-weight="normal" fill="#c8e6c9" transform="rotate(-90 920 476)">39</text>
+<text x="560" y="505" font-size="16" text-anchor="start" font-weight="bold" fill="#ffffff">Raspberry Pi Zero 2 W</text>
+<text x="560" y="525" font-size="13" text-anchor="start" font-weight="normal" fill="#e8f5e9">Draufsicht auf die Bauteilseite</text>
+<rect x="562" y="543" width="12" height="12" fill="#d4a017"/>
+<text x="582" y="554" font-size="12" text-anchor="start" font-weight="normal" fill="#e8f5e9">Pin 1 (eckige Lötöse)</text>
+<circle cx="568" cy="573" r="6" fill="#d4a017"/><circle cx="568" cy="573" r="10" fill="none" stroke="#ffffff" stroke-width="2"/>
+<text x="582" y="577" font-size="12" text-anchor="start" font-weight="normal" fill="#e8f5e9">belegt – Pins 21–40 bleiben frei</text>
+<path d="M80,444 H58 V250 H70 V80 H170 V150" fill="none" stroke="#d32f2f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="80" cy="444" r="4.5" fill="#d32f2f" stroke="#ffffff" stroke-width="1"/>
+<path d="M168,400 V260 H170 V180" fill="none" stroke="#3a3a3a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="168" cy="400" r="4.5" fill="#3a3a3a" stroke="#ffffff" stroke-width="1"/>
+<path d="M256,444 H234 V270 H290 V180" fill="none" stroke="#3a3a3a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="256" cy="444" r="4.5" fill="#3a3a3a" stroke="#ffffff" stroke-width="1"/>
+<path d="M300,444 H278 V280 H390 V80 H290 V150" fill="none" stroke="#e0b000" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="300" cy="444" r="4.5" fill="#e0b000" stroke="#ffffff" stroke-width="1"/>
+<path d="M344,444 H322 V290 H510 V80 H610 V150" fill="none" stroke="#2e7d32" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="344" cy="444" r="4.5" fill="#2e7d32" stroke="#ffffff" stroke-width="1"/>
+<path d="M344,400 V300 H610 V180" fill="none" stroke="#3a3a3a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="344" cy="400" r="4.5" fill="#3a3a3a" stroke="#ffffff" stroke-width="1"/>
+<path d="M388,444 H410 V310 H730 V80 H830 V150" fill="none" stroke="#1565c0" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="388" cy="444" r="4.5" fill="#1565c0" stroke="#ffffff" stroke-width="1"/>
+<path d="M476,400 V320 H830 V180" fill="none" stroke="#3a3a3a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="476" cy="400" r="4.5" fill="#3a3a3a" stroke="#ffffff" stroke-width="1"/>
+<text x="120.0" y="38" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">Rot</text>
+<text x="120.0" y="56" font-size="12" text-anchor="middle" font-weight="normal" fill="#555">Strom</text>
+<rect x="61" y="140" width="18" height="56" rx="7" fill="#e6d2a6" stroke="#6d5a3a" stroke-width="1.5"/>
+<rect x="61" y="149" width="18" height="5" fill="#f2c200"/>
+<rect x="61" y="158" width="18" height="5" fill="#7b1fa2"/>
+<rect x="61" y="167" width="18" height="5" fill="#8d5524"/>
+<rect x="61" y="182" width="18" height="5" fill="#c9a227"/>
+<text x="86" y="173" font-size="13" text-anchor="start" font-weight="bold" fill="#222">470 Ω</text>
+<polygon points="155,150 185,150 170,180" fill="#e53935" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<line x1="155" y1="180" x2="185" y2="180" stroke="#222" stroke-width="3"/>
+<text x="150" y="158" font-size="15" text-anchor="middle" font-weight="bold" fill="#222">+</text>
+<text x="150" y="190" font-size="15" text-anchor="middle" font-weight="bold" fill="#222">−</text>
+<line x1="184" y1="160" x2="200" y2="150" stroke="#d32f2f" stroke-width="2"/>
+<polygon points="200,150 193,151 197,156" fill="#d32f2f"/>
+<line x1="184" y1="172" x2="200" y2="162" stroke="#d32f2f" stroke-width="2"/>
+<polygon points="200,162 193,163 197,168" fill="#d32f2f"/>
+<text x="340.0" y="38" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">Gelb</text>
+<text x="340.0" y="56" font-size="12" text-anchor="middle" font-weight="normal" fill="#555">WLAN verbunden</text>
+<rect x="381" y="140" width="18" height="56" rx="7" fill="#e6d2a6" stroke="#6d5a3a" stroke-width="1.5"/>
+<rect x="381" y="149" width="18" height="5" fill="#f2c200"/>
+<rect x="381" y="158" width="18" height="5" fill="#7b1fa2"/>
+<rect x="381" y="167" width="18" height="5" fill="#8d5524"/>
+<rect x="381" y="182" width="18" height="5" fill="#c9a227"/>
+<text x="374" y="173" font-size="13" text-anchor="end" font-weight="bold" fill="#222">470 Ω</text>
+<polygon points="275,150 305,150 290,180" fill="#ffd600" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<line x1="275" y1="180" x2="305" y2="180" stroke="#222" stroke-width="3"/>
+<text x="310" y="158" font-size="15" text-anchor="middle" font-weight="bold" fill="#222">+</text>
+<text x="310" y="190" font-size="15" text-anchor="middle" font-weight="bold" fill="#222">−</text>
+<line x1="276" y1="160" x2="260" y2="150" stroke="#e0b000" stroke-width="2"/>
+<polygon points="260,150 267,151 263,156" fill="#e0b000"/>
+<line x1="276" y1="172" x2="260" y2="162" stroke="#e0b000" stroke-width="2"/>
+<polygon points="260,162 267,163 263,168" fill="#e0b000"/>
+<text x="560.0" y="38" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">Grün</text>
+<text x="560.0" y="56" font-size="12" text-anchor="middle" font-weight="normal" fill="#555">Zugriff auf die SD-Karte</text>
+<rect x="501" y="140" width="18" height="56" rx="7" fill="#e6d2a6" stroke="#6d5a3a" stroke-width="1.5"/>
+<rect x="501" y="149" width="18" height="5" fill="#f2c200"/>
+<rect x="501" y="158" width="18" height="5" fill="#7b1fa2"/>
+<rect x="501" y="167" width="18" height="5" fill="#8d5524"/>
+<rect x="501" y="182" width="18" height="5" fill="#c9a227"/>
+<text x="526" y="173" font-size="13" text-anchor="start" font-weight="bold" fill="#222">470 Ω</text>
+<polygon points="595,150 625,150 610,180" fill="#43a047" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<line x1="595" y1="180" x2="625" y2="180" stroke="#222" stroke-width="3"/>
+<text x="590" y="158" font-size="15" text-anchor="middle" font-weight="bold" fill="#222">+</text>
+<text x="590" y="190" font-size="15" text-anchor="middle" font-weight="bold" fill="#222">−</text>
+<line x1="624" y1="160" x2="640" y2="150" stroke="#2e7d32" stroke-width="2"/>
+<polygon points="640,150 633,151 637,156" fill="#2e7d32"/>
+<line x1="624" y1="172" x2="640" y2="162" stroke="#2e7d32" stroke-width="2"/>
+<polygon points="640,162 633,163 637,168" fill="#2e7d32"/>
+<text x="780.0" y="38" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">Blau</text>
+<text x="780.0" y="56" font-size="12" text-anchor="middle" font-weight="normal" fill="#555">Simulator läuft (blinkt)</text>
+<rect x="721" y="140" width="18" height="56" rx="7" fill="#e6d2a6" stroke="#6d5a3a" stroke-width="1.5"/>
+<rect x="721" y="149" width="18" height="5" fill="#8d5524"/>
+<rect x="721" y="158" width="18" height="5" fill="#111111"/>
+<rect x="721" y="167" width="18" height="5" fill="#8d5524"/>
+<rect x="721" y="182" width="18" height="5" fill="#c9a227"/>
+<text x="746" y="173" font-size="13" text-anchor="start" font-weight="bold" fill="#222">100 Ω</text>
+<polygon points="815,150 845,150 830,180" fill="#1e88e5" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<line x1="815" y1="180" x2="845" y2="180" stroke="#222" stroke-width="3"/>
+<text x="810" y="158" font-size="15" text-anchor="middle" font-weight="bold" fill="#222">+</text>
+<text x="810" y="190" font-size="15" text-anchor="middle" font-weight="bold" fill="#222">−</text>
+<line x1="844" y1="160" x2="860" y2="150" stroke="#1565c0" stroke-width="2"/>
+<polygon points="860,150 853,151 857,156" fill="#1565c0"/>
+<line x1="844" y1="172" x2="860" y2="162" stroke="#1565c0" stroke-width="2"/>
+<polygon points="860,162 853,163 857,168" fill="#1565c0"/>
+<path d="M40,685 H80" fill="none" stroke="#d32f2f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="90" y="690" font-size="13" text-anchor="start" font-weight="normal" fill="#222">Pin → Widerstand → LED-Anode (+, langes Bein)</text>
+<path d="M420,685 H460" fill="none" stroke="#3a3a3a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="470" y="690" font-size="13" text-anchor="start" font-weight="normal" fill="#222">LED-Kathode (−, kurzes Bein, abgeflachte Seite) → GND</text>
+<text x="40" y="716" font-size="12" text-anchor="start" font-weight="normal" fill="#555">Im Deckel sitzen die LEDs von außen gesehen in der Reihenfolge rot, grün, gelb, blau. Farbringe: 470 Ω = gelb-violett-braun, 100 Ω = braun-schwarz-braun.</text>
+</svg>

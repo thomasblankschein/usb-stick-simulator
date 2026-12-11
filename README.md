@@ -199,6 +199,11 @@ rechts rot, grün, gelb, blau (Bohrungen Ø 3 mm, 4 mm Mittenabstand).
 
 #### Verkabelung an der 40-poligen Stiftleiste
 
+![Verkabelung der vier Status-LEDs an der Stiftleiste des Pi Zero 2 W](docs/led-verkabelung.svg)
+
+In der Grafik liegen die LEDs so nebeneinander, dass sich keine Leitungen kreuzen; im Deckel ist
+die Reihenfolge von außen rot, grün, gelb, blau. Dasselbe als Text:
+
 Lage der Stiftleiste – Pi von oben (Bauteilseite), `X` = belegt, `o` = frei:
 
 ```
