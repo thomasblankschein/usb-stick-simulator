@@ -362,12 +362,45 @@ sudo reboot
 Das Skript installiert `python3`, `dosfstools`, `mtools`, schaltet den USB-Gadget-Modus ein
 (`dtoverlay=dwc2,dr_mode=peripheral` in `config.txt`, Module `dwc2` und `libcomposite`),
 kopiert das Programm nach `/opt/usb-stick-simulator`, legt `/etc/usb-stick-simulator.env` an
-(falls nicht vorhanden) und aktiviert den systemd-Dienst `usb-stick-simulator`.
+(falls nicht vorhanden) und aktiviert den systemd-Dienst `usb-stick-simulator`. Außerdem stellt
+es das System so ein, dass es weniger auf die SD-Karte schreibt (siehe
+[Schutz bei hartem Ausschalten](#schutz-bei-hartem-ausschalten)).
 
 Danach: Web-Oberfläche unter `http://<pi-name>.local/`, Log mit
 `journalctl -u usb-stick-simulator -f`.
 
 Spätere Updates: siehe [Aktualisieren](#aktualisieren).
+
+### Schutz bei hartem Ausschalten
+
+Hängt der Pi am USB-Port des Druckers, ist jedes Ausschalten des Druckers ein hartes Abschalten
+des Pi. Schreibt das System in diesem Moment auf die SD-Karte, können Dateien beschädigt werden –
+typisches Bild: `apt` stürzt mit „Bus error“ ab, oder Systembefehle fehlen plötzlich.
+`install.sh` ruft deshalb `deploy/harden.sh` auf, das die Schreibzugriffe stark verringert:
+
+| Was | Wirkung |
+|---|---|
+| `apt-daily`, `apt-daily-upgrade`, `man-db` (Timer) ausgeschaltet, `unattended-upgrades` aus, falls installiert | keine Paket-Downloads und Cache-Neubauten im Hintergrund mehr – Updates nur noch von Hand |
+| Systemlog nur im RAM (`/etc/systemd/journald.conf.d/usb-stick-simulator.conf`, höchstens 16 MB), `rsyslog` aus, falls installiert | Log schreibt nicht mehr auf die Karte, **geht aber beim Neustart verloren** |
+| Auslagerungsdatei (`dphys-swapfile`) aus | keine Swap-Schreibzugriffe; Swap im RAM (zram) bleibt |
+| `noatime` für `/` und `/boot/firmware` in `/etc/fstab` | Lesen schreibt keine Zugriffszeiten |
+| `fsck.repair=yes` in `cmdline.txt` | Dateisystemfehler werden beim Start automatisch repariert (bei aktuellen Images meist schon gesetzt) |
+
+Das Skript ändert nur, was fehlt, legt vorher Sicherungen an (`*.bak-usbstick-harden`) und lässt
+eine von Hand gesetzte `fsck.repair`-Einstellung stehen. Der Simulator selbst schreibt seine
+Dateien so, dass nach einem Stromausfall die alte oder die neue Fassung vollständig da ist
+(Zwischendatei, `fsync`, Umbenennen, `fsync` des Ordners) – das gilt für Uploads, Images, deren
+Manifest und den Zeiger auf das aktuelle Image.
+
+Ein Restrisiko bleibt: Während eines Uploads oder Image-Baus wird weiter geschrieben, und
+billige Karten können bei Stromausfall auch intern Daten verlieren. Deshalb: eine Markenkarte
+(A1/A2, besser „High Endurance“) und ein ausreichend starker USB-Port bzw. ein eigenes Netzteil.
+Komplett schreibgeschützt (System im RAM-Overlay, Daten auf eigener Partition) wäre noch
+robuster, macht aber Updates umständlicher.
+
+Weil `apt` nicht mehr automatisch läuft: Betriebssystem ab und zu von Hand aktualisieren (siehe
+[Aktualisieren](#betriebssystem)). Alte Logs von vorher liegen ggf. noch in `/var/log/journal`
+und können gelöscht werden (`sudo rm -rf /var/log/journal`).
 
 ### Fehlersuche: „Kein USB-Device-Controller gefunden“
 
@@ -417,7 +450,12 @@ sudo systemctl restart usb-stick-simulator
   sehen, ob neue Variablen dazugekommen sind, und bei Bedarf übernehmen.
 - Installierte Version: in der Fußzeile der Web-Oberfläche oder per
   `curl -s http://localhost/api/status` (Feld `version`). Log nach dem Neustart:
-  `journalctl -u usb-stick-simulator -n 30`.
+  `journalctl -u usb-stick-simulator -n 30` (das Log liegt nur im RAM und beginnt mit jedem
+  Neustart neu).
+- Bricht `install.sh` gleich am Anfang bei den Paketen mit „Bus error“ ab, ist meist der
+  apt-Cache beschädigt oder die Karte voll: `df -h /` prüfen, dann
+  `sudo rm -f /var/cache/apt/*.bin && sudo apt-get update` und `install.sh` erneut. Fehlen
+  sogar Befehle wie `df`, ist das System selbst beschädigt – Karte neu aufsetzen.
 
 ### Betriebssystem
 
@@ -587,6 +625,7 @@ usbstick/
   web/index.html  Oberfläche
   web/docs.html   Testseite für die API (/api/docs)
 deploy/         install.sh, enable-dwc2.sh, enable-leds.sh (grün in config.txt),
+                harden.sh (weniger Schreibzugriffe auf die SD-Karte),
                 systemd-Units (Simulator, LEDs), Beispielkonfiguration
 gehaeuse/       FreeCAD-Makro, Modell und STL des Aufsteckgehäuses
 tests/          unittest

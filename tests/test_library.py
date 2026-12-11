@@ -3,7 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from usbstick.library import InvalidName, Library, UploadIncomplete, sanitize_name
+from usbstick.library import (InvalidName, Library, UploadIncomplete, fsync_dir, sanitize_name,
+                              write_text_atomic)
 
 
 class SanitizeTest(unittest.TestCase):
@@ -76,6 +77,18 @@ class LibraryTest(unittest.TestCase):
         self.lib.delete("a.pwmb")
         self.assertEqual([f.name for f in files], ["a.pwmb"])
         self.assertEqual((snap / "a.pwmb").read_bytes(), b"aaa")
+
+
+class AtomicWriteTest(unittest.TestCase):
+    def test_write_text_atomic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "current"
+            write_text_atomic(path, "stick-a.img")
+            write_text_atomic(path, "stick-b.img")
+            self.assertEqual(path.read_text(encoding="utf-8"), "stick-b.img")
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ["current"], "keine .tmp-Reste")
+            fsync_dir(Path(tmp))                      # darf nicht scheitern
+            fsync_dir(Path(tmp) / "gibt-es-nicht")    # wird still übergangen
 
 
 if __name__ == "__main__":

@@ -47,6 +47,36 @@ class FileInfo:
         return {"name": self.name, "size": self.size, "mtime": self.mtime}
 
 
+def fsync_dir(path: Path) -> None:
+    """Schreibt den Verzeichnisinhalt (Umbenennen, Löschen) fest auf die Karte.
+
+    Ohne das kann nach einem harten Ausschalten eine schon gemeldete Umbenennung fehlen.
+    Auf Systemen, die Verzeichnisse nicht öffnen können (Windows), still übergehen.
+    """
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+
+
+def write_text_atomic(path: Path, text: str) -> None:
+    """Kleine Textdatei so ersetzen, dass nach einem Stromausfall die alte oder die neue Fassung
+    vollständig da ist – nie eine leere oder halbe."""
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(text)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+    fsync_dir(path.parent)
+
+
 def sanitize_name(name: str) -> str:
     """Macht aus einem beliebigen Dateinamen einen sicheren, reinen ASCII-FAT-Namen.
 
@@ -123,6 +153,7 @@ class Library:
                     if old.name != safe:
                         old.unlink(missing_ok=True)
                 os.replace(part, self.files_dir / safe)
+                fsync_dir(self.files_dir)
         finally:
             part.unlink(missing_ok=True)
         st = (self.files_dir / safe).stat()
@@ -136,6 +167,7 @@ class Library:
             if not path.is_file():
                 return False
             path.unlink()
+            fsync_dir(self.files_dir)
             return True
 
     def snapshot(self, target: Path) -> list[FileInfo]:

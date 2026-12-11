@@ -10,7 +10,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from .library import FileInfo
+from .library import FileInfo, fsync_dir, write_text_atomic
 
 log = logging.getLogger(__name__)
 
@@ -97,6 +97,7 @@ def build_image(target: Path, source_dir: Path, files: list[FileInfo], size_mb: 
         with open(tmp, "rb+") as fh:
             os.fsync(fh.fileno())
         os.replace(tmp, target)
+        fsync_dir(target.parent)
     finally:
         tmp.unlink(missing_ok=True)
 
@@ -129,10 +130,8 @@ def list_image(image: Path) -> dict[str, int]:
 
 
 def write_manifest(image: Path, files: list[FileInfo]) -> None:
-    manifest = image.with_name(image.name + ".json")
-    tmp = manifest.with_name(manifest.name + ".tmp")
-    tmp.write_text(json.dumps([f.as_dict() for f in files], ensure_ascii=False, indent=1), encoding="utf-8")
-    os.replace(tmp, manifest)
+    write_text_atomic(image.with_name(image.name + ".json"),
+                      json.dumps([f.as_dict() for f in files], ensure_ascii=False, indent=1))
 
 
 def read_manifest(image: Path) -> list[FileInfo] | None:

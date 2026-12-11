@@ -24,7 +24,7 @@ from pathlib import Path
 
 from . import image as img
 from .gadget import Gadget
-from .library import FileInfo, Library
+from .library import FileInfo, Library, write_text_atomic
 
 log = logging.getLogger(__name__)
 
@@ -99,9 +99,7 @@ class Manager:
         return path if name in IMAGE_NAMES and path.is_file() else None
 
     def _save_current(self, image: Path) -> None:
-        tmp = self._current_pointer().with_suffix(".tmp")
-        tmp.write_text(image.name, encoding="utf-8")
-        tmp.replace(self._current_pointer())
+        write_text_atomic(self._current_pointer(), image.name)
 
     def _next_image(self) -> Path:
         current = self._current.name if self._current else None

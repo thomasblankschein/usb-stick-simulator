@@ -32,6 +32,9 @@ done
 echo "==> Status-LED grün (SD-Karte) über den Kernel"
 sh "$SRC/deploy/enable-leds.sh" "$CONFIG_TXT"
 
+echo "==> Weniger auf die SD-Karte schreiben (Schutz bei hartem Ausschalten)"
+sh "$SRC/deploy/harden.sh" "$(dirname "$CONFIG_TXT")/cmdline.txt" /etc/fstab
+
 echo "==> Programm nach $APP"
 mkdir -p "$APP"
 rm -rf "$APP/usbstick"
