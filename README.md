@@ -84,6 +84,18 @@ in der Oberseite; die Paddelantenne (Knickgelenk) steht von dort senkrecht nach 
 Haube, bis etwa 155 mm über den Sockel. Mit dem Gelenk lässt sie sich nach vorne oder hinten
 entlang der Wand abknicken (Parameter `ant_angle`).
 
+**Form und Lüftung:** Der Umriss hat große Eckenradien (R5, `edge_r`), der Deckel eine
+umlaufende Fase (`lid_chamfer`). Zwischen Unterteil und Deckel läuft eine Schattenfuge, eine
+kleine Fase an beiden Teilen (`joint_chamfer`). Die Lüftung nutzt den Kamineffekt: kühle Luft kommt
+durch 9 Langlöcher im Boden herein, steigt am hochkant stehenden Pi auf und zieht durch 10
+Langlöcher in der Oberseite direkt über dem Pi und durch das Lüftungsgitter im Deckel ab. Das
+Gitter besteht aus diagonalen Schlitzen in einem abgerundeten Feld über fast die ganze Höhe des
+Deckels (`grille_*`); um die obere Deckelschraube bleibt ein runder Steg stehen. Die LED-Reihe
+sitzt in einer flachen Mulde (`led_recess`). Offene Fläche insgesamt ca. 1700 mm² (Boden 334,
+Oberseite 103, Deckel 1279 mm²; das Makro meldet die Werte beim Ausführen), vorher waren es
+5 Schlitze mit 160 mm². In der Oberseite sind die Schlitze kurz, weil darunter Winkeladapter,
+Klemme und Antennenbuchse liegen.
+
 - [`gehaeuse/gehaeuse.py`](gehaeuse/gehaeuse.py): parametrisches FreeCAD-Makro, alle Maße
   stehen oben im Dictionary `P`. Die Außenmaße rechnet `layout()` daraus aus (nur die Vorderkante
   `x_min` ist fest). Ausführen erzeugt das Modell neu, speichert `gehaeuse_usb_stick.FCStd` und
@@ -92,8 +104,8 @@ entlang der Wand abknicken (Parameter `ant_angle`).
 - Im FreeCAD-Dokument zeigt die Gruppe „Platzhalter“ Druckerwand, Tisch, Schalter, Pi mit
   SD-Karte, Winkeladapter, Kabel mit beiden Steckern und Knickschutztüllen, Antennenbuchse,
   Antenne, U.FL-Stecker, Pigtail (15 cm, als Wendel hinter dem Pi), Schrauben und LEDs zur
-  Kontrolle (wird nicht exportiert). Beim Ausführen meldet das Makro Außenmaße, Kabellänge und
-  kleinsten Biegeradius des Kabels.
+  Kontrolle (wird nicht exportiert). Beim Ausführen meldet das Makro Außenmaße, Kabellänge,
+  kleinsten Biegeradius des Kabels und die offene Fläche der Lüftung.
 - Als Pi-Platzhalter dient `gehaeuse/Raspberry Pi Zero 2 W (vereinfacht).step`, falls vorhanden
   (Parameter `pi_step`), sonst ein Quader mit den Montagelöchern. Die vereinfachte Fassung ist aus
   dem Originalmodell `gehaeuse/Raspberry Pi Zero 2 W.STEP` (13 MB, Quelle:
@@ -179,6 +191,9 @@ wieder ein).
 **Druck:** Unterteil mit der Rückwand nach unten, Deckel mit der Außenseite nach unten, Klemme
 flach. Material: PCTG (FDM); kein Filament mit Metall- oder Carbonanteil (WLAN). Die Haken
 des Deckels stehen beim Druck senkrecht nach oben; ihre 1-mm-Nase druckt ohne Stützmaterial.
+Die Langlöcher in Boden und Oberseite stehen beim Druck senkrecht (oben nur 2,4 mm Brücke), die
+Stege dazwischen sind 1,2 mm breit (3 Bahnen mit 0,4-mm-Düse). Die LED-Mulde liegt beim Druck
+unten auf dem Bett; die Schicht darüber überbrückt 5,4 mm.
 
 Nicht verifiziert: Das Gehäuse ist noch nicht gedruckt und nicht am Drucker anprobiert. Der
 Kabelverlauf ist ein Modell – ein echtes Kabel legt sich etwas anders. Ob die

@@ -25,8 +25,12 @@ Aufbau:
              Abstandshalter für den Pi, Dome für die Deckelschrauben,
              Bohrung für die RP-SMA-Antennenbuchse in der Oberseite
   Klemme     Platte auf der Rückseite des Adapters; die beiden oberen Pi-Schrauben halten sie
-  Deckel     Außenseite mit Lüftungsschlitzen und vier 3-mm-Status-LEDs (Reihe unten mittig),
-             2× M3, vorne 2 Haken
+  Deckel     Außenseite mit Lüftungsgitter (Diagonalschlitze) und vier 3-mm-Status-LEDs in
+             einer Mulde (Reihe unten mittig), 2× M3, vorne 2 Haken
+
+Form und Lüftung: Umriss mit großen Eckenradien, Fase rund um den Deckel, Schattenfuge zwischen
+Unterteil und Deckel. Kamineffekt: Langlöcher im Boden (Zuluft), in der Oberseite über dem Pi
+und im Deckel (Abluft).
 
 Verbindung zum Drucker: 90°-Adapter USB-A-Stecker → USB-A-Buchse. Der Stecker steckt in der
 Druckerbuchse, der Körper liegt in Steckrichtung (von der Wand weg), der Buchsenturm zeigt nach
@@ -58,7 +62,9 @@ P = dict(
 
     # --- Außenmaße: nur x_min fest, der Rest wird in layout() so knapp wie möglich berechnet ---
     x_min=-18.0,         # vordere Außenkante (Pi 1 mm neben der Wand)
-    edge_r=1.5,          # Kantenrundung außen (0 = keine)
+    edge_r=5.0,          # Eckenradius des Umrisses außen (innen edge_r − wall; 0 = eckig)
+    lid_chamfer=1.0,     # Fase rund um die Außenseite des Deckels
+    joint_chamfer=0.6,   # Schattenfuge: Fase an Unterteil und Deckel an der Stoßkante
     pi_top_gap=1.5,      # obere Platinenkante bis Deckenwand (Kamerabuchse steht 0,8 mm über)
     sd_gap=5.5,          # untere Platinenkante bis Boden (SD-Karte)
     side_gap=0.5,        # Winkelstecker bis hintere Wand
@@ -190,11 +196,23 @@ P = dict(
     # --- Durchbrüche ---
     sd_slot_w=0.0,       # Schlitz für die SD-Karte im Boden (0 = keiner; der Boden liegt ~29 mm
                          # unter der Karte, darüber läuft der Kabelbogen – SD-Karte über den Deckel)
-    vent_n=5,
-    vent_w=2.0,
-    vent_l=16.0,
-    vent_x=1.5,          # Lüftungsschlitze über dem Prozessor
-    vent_dz=-37.5,       # relativ zur oberen Platinenkante
+
+    # --- Lüftung (Kamineffekt: Zuluft unten, Abluft oben) ---
+    slot_w=2.4,          # Langlöcher in Boden und Oberseite (laufen von der Druckerwand weg)
+    slot_pitch=3.6,      # Stege 1,2 mm = 3 Bahnen mit 0,4-mm-Düse
+    top_slot_y=(19.6, 24.4),     # Oberseite: über dem Pi, zwischen Klemme und Deckelrand
+    bottom_slot_y=(5.0, 21.0),   # Boden
+    grille_x=(-12.0, 25.0),      # Deckel: Feld aus Diagonalschlitzen, abgerundetes Rechteck (mittig)
+    grille_screw_gap=1.8,        # Steg rund um die Senkung der oberen Deckelschraube im Feld
+    grille_min_len=2.5,          # kürzere Schlitzstücke entfallen
+    grille_top=5.0,              # Oberkante des Felds unter der Gehäuse-Oberkante
+    grille_above_leds=9.0,       # Unterkante des Felds über der LED-Reihe
+    grille_r=8.0,                # Eckenradius des Felds
+    grille_slot_w=2.2,
+    grille_pitch=4.5,            # Abstand der Schlitze (senkrecht zur Schlitzrichtung)
+    grille_angle=45.0,
+    led_recess=0.6,      # Mulde um die LED-Reihe in der Deckel-Außenseite: Tiefe
+    led_recess_w=5.4,    # Breite (Langloch um alle vier LEDs)
 )
 
 DOC_NAME = "Gehaeuse_USB_Stick"
@@ -220,6 +238,120 @@ def hex_z(x, y, af, z0, z1):
            for a in range(30, 390, 60)]
     face = Part.Face(Part.makePolygon(pts + [pts[0]]))
     return face.extrude(App.Vector(0, 0, z1 - z0))
+
+
+def rounded_box(x0, x1, y0, y1, z0, z1, r):
+    """Quader mit gerundeten Kanten in Y-Richtung (= Ecken des Umrisses in der XZ-Ansicht)."""
+    b = box(x0, x1, y0, y1, z0, z1)
+    if r <= 0:
+        return b
+    return b.makeFillet(r, [e for e in b.Edges if abs(e.BoundBox.YMax - e.BoundBox.YMin) > 1e-6])
+
+
+def edges_at_y(shape, y):
+    """Alle Kanten, die ganz in der Ebene Y = y liegen (Umriss einer Stirnfläche)."""
+    return [e for e in shape.Edges
+            if abs(e.BoundBox.YMin - y) < 1e-6 and abs(e.BoundBox.YMax - y) < 1e-6]
+
+
+def stadium(a, b, w, axis, t0, t1):
+    """Langloch mit runden Enden (Mittelpunkte a, b; Breite w), extrudiert von t0 bis t1.
+    axis "y": a, b = (x, z), Loch entlang Y; axis "z": a, b = (x, y), Loch entlang Z."""
+    def v(u, s):
+        return App.Vector(u, t0, s) if axis == "y" else App.Vector(u, s, t0)
+    (u1, s1), (u2, s2) = a, b
+    r = w / 2
+    L = math.hypot(u2 - u1, s2 - s1)
+    if L < 1e-6:
+        face = Part.Face(Part.Wire(Part.makeCircle(r, v(u1, s1),
+                                                   App.Vector(0, 1, 0) if axis == "y" else App.Vector(0, 0, 1))))
+    else:
+        du, ds = (u2 - u1) / L, (s2 - s1) / L
+        nu, ns = -ds * r, du * r
+        A, B = v(u1 + nu, s1 + ns), v(u2 + nu, s2 + ns)
+        C, D = v(u2 - nu, s2 - ns), v(u1 - nu, s1 - ns)
+        face = Part.Face(Part.Wire([Part.LineSegment(A, B).toShape(),
+                                    Part.Arc(B, v(u2 + du * r, s2 + ds * r), C).toShape(),
+                                    Part.LineSegment(C, D).toShape(),
+                                    Part.Arc(D, v(u1 - du * r, s1 - ds * r), A).toShape()]))
+    return face.extrude(App.Vector(0, t1 - t0, 0) if axis == "y" else App.Vector(0, 0, t1 - t0))
+
+
+def stadium_area(a, b, w):
+    return math.hypot(b[0] - a[0], b[1] - a[1]) * w + math.pi * (w / 2) ** 2
+
+
+def slot_row(lo, hi, pitch):
+    """X-Lagen einer Schlitzreihe: so viele wie zwischen lo und hi passen, mittig verteilt."""
+    n = int(math.floor((hi - lo) / pitch + 1e-9)) + 1
+    x0 = (lo + hi) / 2 - (n - 1) / 2 * pitch
+    return [x0 + i * pitch for i in range(n)]
+
+
+def wall_slots(p):
+    """Langlöcher in Oberseite und Boden: (Name, [(a, b)]) mit a, b = (x, y) der Mittelpunkte.
+    Sie bleiben aus den gerundeten Ecken heraus, unten auch aus dem Deckeldom vorne."""
+    r = p["slot_w"] / 2
+    lo = p["x_min"] + max(p["edge_r"], p["wall"]) + 1 + r
+    hi = p["x_max"] - max(p["edge_r"], p["wall"]) - 1 - r
+    bx, bz, by = boss_positions(p)[1]
+    lo_bottom = max(lo, bx + p["boss_d"] / 2 + 1.5 + r)
+    out = []
+    for name, (ya, yb), xs in (("oben", p["top_slot_y"], slot_row(lo, hi, p["slot_pitch"])),
+                               ("unten", p["bottom_slot_y"], slot_row(lo_bottom, hi, p["slot_pitch"]))):
+        out.append((name, [((x, ya + r), (x, yb - r)) for x in xs]))
+    return out
+
+
+def grille_slots(p):
+    """Diagonalschlitze im Deckel: [(a, b)] mit a, b = (x, z) der Mittelpunkte. Die Schlitze
+    füllen ein abgerundetes Rechteck; ihre runden Enden folgen dessen Rand und einem runden
+    Freiraum um jede Deckelschraube, die im Feld liegt."""
+    r = p["grille_slot_w"] / 2
+    x0, x1 = p["grille_x"][0] + r, p["grille_x"][1] - r
+    z1 = p["z_max"] - p["grille_top"] - r
+    z0 = led_positions(p)[0][2] + p["grille_above_leds"] + r
+    rr = max(p["grille_r"] - r, 0.0)
+    keep = p["m3_csk_d"] / 2 + p["grille_screw_gap"] + r
+    screws_xz = [(x, z) for x, z, y in boss_positions(p)]
+
+    def inside(x, z):
+        if not (x0 <= x <= x1 and z0 <= z <= z1):
+            return False
+        if any((x - sx) ** 2 + (z - sz) ** 2 < keep * keep for sx, sz in screws_xz):
+            return False
+        dx = max(x0 + rr - x, 0.0, x - (x1 - rr))
+        dz = max(z0 + rr - z, 0.0, z - (z1 - rr))
+        return dx * dx + dz * dz <= rr * rr
+
+    a = math.radians(p["grille_angle"])
+    d = (math.cos(a), math.sin(a))
+    n = (-d[1], d[0])
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    big = math.hypot(x1 - x0, z1 - z0)
+    steps = int(2 * big / 0.05)
+    out = []
+    k_max = int(big / p["grille_pitch"]) + 1
+    for k in range(-k_max, k_max + 1):
+        s = k * p["grille_pitch"]
+        # zusammenhängende Abschnitte innerhalb des Felds (der Freiraum kann eine Linie teilen)
+        runs, start, prev = [], None, None
+        for i in range(steps + 1):
+            t = -big + i * 0.05
+            if inside(cx + n[0] * s + d[0] * t, cz + n[1] * s + d[1] * t):
+                start = t if start is None else start
+                prev = t
+            elif start is not None:
+                runs.append((start, prev))
+                start = None
+        if start is not None:
+            runs.append((start, prev))
+        for t0, t1 in runs:
+            if t1 - t0 < p["grille_min_len"]:
+                continue
+            out.append(((cx + n[0] * s + d[0] * t0, cz + n[1] * s + d[1] * t0),
+                        (cx + n[0] * s + d[0] * t1, cz + n[1] * s + d[1] * t1)))
+    return out
 
 
 def fuse(shapes):
@@ -397,7 +529,13 @@ def boss_positions(p):
     y_top = p["depth"] - p["lid"]
     y0 = y_top - (p["m3_screw_len"] - p["lid"] + 1.5)
     z_upper = micro_plug(p)[5] + p["boss_d"] / 2 + 1.0
-    return [(p["x_max"] - off, z_upper, y0), (p["x_min"] + off, p["z_min"] + off, p["wall"])]
+    # unten in der Ecke: bei großem Eckenradius genau in dessen Mittelpunkt, sonst schneidet die
+    # Fase am Deckel in die Senkung
+    if p["edge_r"] >= p["m3_csk_d"] / 2 + p["lid_chamfer"] + 0.5:
+        off_lo = p["edge_r"]
+    else:
+        off_lo = off
+    return [(p["x_max"] - off, z_upper, y0), (p["x_min"] + off_lo, p["z_min"] + off_lo, p["wall"])]
 
 
 def boss_bracket(p, x, z, y0):
@@ -432,12 +570,11 @@ def make_unterteil(p):
     w, c = p["wall"], p["clr"]
     y_top = p["depth"] - p["lid"]
     zt = p["z_max"]
-    outer = box(p["x_min"], p["x_max"], 0, y_top, p["z_min"], zt)
-    if p["edge_r"] > 0:
-        # die vier Ecken der Umrisskontur (Kanten in Y-Richtung) runden
-        edges = [e for e in outer.Edges if abs(e.BoundBox.YMin - e.BoundBox.YMax) > 1e-6]
-        outer = outer.makeFillet(p["edge_r"], edges)
-    inner = box(p["x_min"] + w, p["x_max"] - w, w, y_top + 1, p["z_min"] + w, zt - w)
+    outer = rounded_box(p["x_min"], p["x_max"], 0, y_top, p["z_min"], zt, p["edge_r"])
+    if p["joint_chamfer"] > 0:                  # Schattenfuge zum Deckel
+        outer = outer.makeChamfer(p["joint_chamfer"], edges_at_y(outer, y_top))
+    inner = rounded_box(p["x_min"] + w, p["x_max"] - w, w, y_top + 1, p["z_min"] + w, zt - w,
+                        max(p["edge_r"] - w, 0))
     shell = outer.cut(inner)
 
     bx0, bx1, by0, by1, bz0, bz1 = adapter_body(p)
@@ -495,6 +632,11 @@ def make_unterteil(p):
         hole = hole.common(box(p["sma_x"] - r - 1, p["sma_x"] + r + 1, p["sma_y"] - r - 1, flat_y,
                                zt - w - 2, zt + 2))
     cuts.append(hole)
+    # Lüftung: Langlöcher im Boden (Zuluft) und in der Oberseite über dem Pi (Abluft)
+    for name, slots in wall_slots(p):
+        z0 = zt - w - 1 if name == "oben" else p["z_min"] - 1
+        for a, b in slots:
+            cuts.append(stadium(a, b, p["slot_w"], "z", z0, z0 + w + 2))
     # Schlitz für die SD-Karte in der Unterseite (optional)
     if p["sd_slot_w"] > 0:
         xc = p["pi_x0"] + p["pi_w"] / 2
@@ -525,14 +667,16 @@ def make_deckel(p):
     w, c = p["wall"], p["clr"]
     y0 = p["depth"] - p["lid"]
     zt = p["z_max"]
-    plate = box(p["x_min"], p["x_max"], y0, p["depth"], p["z_min"], zt)
-    if p["edge_r"] > 0:
-        edges = [e for e in plate.Edges if abs(e.BoundBox.YMin - e.BoundBox.YMax) > 1e-6]
-        plate = plate.makeFillet(p["edge_r"], edges)
-    # Zentrierrand, der in das Unterteil greift
-    rim_out = box(p["x_min"] + w + c, p["x_max"] - w - c, y0 - 2.5, y0, p["z_min"] + w + c, zt - w - c)
-    rim_in = box(p["x_min"] + w + c + 1.2, p["x_max"] - w - c - 1.2, y0 - 3, y0 + 0.01,
-                 p["z_min"] + w + c + 1.2, zt - w - c - 1.2)
+    plate = rounded_box(p["x_min"], p["x_max"], y0, p["depth"], p["z_min"], zt, p["edge_r"])
+    if p["lid_chamfer"] > 0:                    # Fase rund um die Außenseite
+        plate = plate.makeChamfer(p["lid_chamfer"], edges_at_y(plate, p["depth"]))
+    if p["joint_chamfer"] > 0:                  # Schattenfuge zum Unterteil
+        plate = plate.makeChamfer(p["joint_chamfer"], edges_at_y(plate, y0))
+    # Zentrierrand, der in das Unterteil greift (Ecken folgen der Innenrundung des Unterteils)
+    ri = max(p["edge_r"] - w - c, 0)
+    rim_out = rounded_box(p["x_min"] + w + c, p["x_max"] - w - c, y0 - 2.5, y0, p["z_min"] + w + c, zt - w - c, ri)
+    rim_in = rounded_box(p["x_min"] + w + c + 1.2, p["x_max"] - w - c - 1.2, y0 - 3, y0 + 0.01,
+                         p["z_min"] + w + c + 1.2, zt - w - c - 1.2, max(ri - 1.2, 0))
     rim = rim_out.cut(rim_in)
     for x, z, yb in boss_positions(p):
         rd = p["boss_d"] / 2 + c + 0.2
@@ -555,6 +699,10 @@ def make_deckel(p):
     part = part.cut(box(min(xs) - fl, max(xs) + fl, y0 - p["holder_len"] - 1, y0, zl - fl, zl + fl))
     for name, x, z in leds:
         part = part.cut(cyl_y(x, z, p["led_hole"], y0 - 1, p["depth"] + 1))
+    # flache Mulde um die LED-Reihe in der Außenseite
+    if p["led_recess"] > 0:
+        part = part.cut(stadium((min(xs), zl), (max(xs), zl), p["led_recess_w"], "y",
+                                p["depth"] - p["led_recess"], p["depth"] + 1))
     # Haken vorne: Zunge innen an der vorderen Wand, Nase greift in ein Fenster der Wand
     xi = p["x_min"] + w + c
     for dz in p["hook_dz"]:
@@ -570,14 +718,9 @@ def make_deckel(p):
         cone = Part.makeCone(p["m3_clear"] / 2, p["m3_csk_d"] / 2, csk_h,
                              App.Vector(x, p["depth"] - csk_h, z), App.Vector(0, 1, 0))
         part = part.cut(cone.fuse(cyl_y(x, z, p["m3_csk_d"], p["depth"] - 0.01, p["depth"] + 1)))
-    # Lüftungsschlitze über dem Prozessor
-    xc = p["vent_x"]
-    zc = p["pi_z_top"] + p["vent_dz"]
-    n = p["vent_n"]
-    for i in range(n):
-        z = zc + (i - (n - 1) / 2) * (p["vent_w"] * 2)
-        part = part.cut(box(xc - p["vent_l"] / 2, xc + p["vent_l"] / 2, y0 - 4, p["depth"] + 1,
-                            z - p["vent_w"] / 2, z + p["vent_w"] / 2))
+    # Lüftungsgitter: Diagonalschlitze in einem abgerundeten Feld über fast die ganze Höhe
+    grille = fuse([stadium(a, b, p["grille_slot_w"], "y", y0 - 1, p["depth"] + 1) for a, b in grille_slots(p)])
+    part = part.cut(grille)
     return part.removeSplitter()
 
 
@@ -841,6 +984,12 @@ def build(p=P, export=True):
     report["USB-Kabel zwischen den Tüllen"] = round(usb_cable(q)[1], 1)
     report["Kabelebene unter dem Pi (Z)"] = round(q["cable_z"], 1)
     report["Kabel: kleinster Biegeradius"] = round(min_bend_radius(cable_curve(q, q["cable_z"])), 1)
+    for name, slots in wall_slots(q):
+        report[f"Lüftung {name} (Anzahl, mm²)"] = (len(slots), round(sum(stadium_area(a, b, q["slot_w"])
+                                                                         for a, b in slots)))
+    gs = grille_slots(q)
+    report["Lüftung Deckel (Anzahl, mm²)"] = (len(gs), round(sum(stadium_area(a, b, q["grille_slot_w"])
+                                                                for a, b in gs)))
 
     if export:
         import MeshPart
