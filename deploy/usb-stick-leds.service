@@ -1,5 +1,5 @@
 [Unit]
-Description=USB-Stick-Simulator: Status-LEDs (gelb = WLAN, blau = Simulator läuft)
+Description=USB-Stick-Simulator: Status-LEDs (gelb = WLAN, blau = Simulator läuft, blinkt mit Dateien)
 After=local-fs.target network.target
 
 [Service]

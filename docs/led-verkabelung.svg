@@ -142,7 +142,7 @@
 <line x1="624" y1="172" x2="640" y2="162" stroke="#2e7d32" stroke-width="2"/>
 <polygon points="640,162 633,163 637,168" fill="#2e7d32"/>
 <text x="780.0" y="38" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">Blau</text>
-<text x="780.0" y="56" font-size="12" text-anchor="middle" font-weight="normal" fill="#555">Simulator läuft</text>
+<text x="780.0" y="56" font-size="12" text-anchor="middle" font-weight="normal" fill="#555">Simulator läuft (blinkt: Dateien)</text>
 <rect x="721" y="140" width="18" height="56" rx="7" fill="#e6d2a6" stroke="#6d5a3a" stroke-width="1.5"/>
 <rect x="721" y="149" width="18" height="5" fill="#8d5524"/>
 <rect x="721" y="158" width="18" height="5" fill="#111111"/>
