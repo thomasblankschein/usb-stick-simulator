@@ -1,4 +1,4 @@
-"""Status-LEDs Gelb = WLAN verbunden, Blau = blinkt, solange der USB-Stick-Simulator läuft.
+"""Status-LEDs Gelb = WLAN verbunden, Blau = leuchtet, solange der USB-Stick-Simulator läuft.
 
 Eigener Dienst (``usb-stick-leds.service``, ``python3 -m usbstick.leds``), bewusst getrennt
 vom Simulator: So zeigt Gelb das WLAN auch an, wenn der Simulator steht, der Simulator braucht
@@ -48,7 +48,7 @@ class LedConfig:
     service_gpio: int | None  # Blau; None = LED nicht vorhanden
     interface: str
     health_url: str
-    interval: float           # Abfragetakt = Blinktakt: so lange an, dann so lange aus
+    interval: float           # Abfragetakt in Sekunden
 
 
 def _gpio(env: dict[str, str], key: str, default: int) -> int | None:
@@ -164,16 +164,15 @@ def simulator_running(cfg: LedConfig, timeout: float = 2.0) -> bool:
         return False
 
 
-def desired(tick: int, wlan: bool, running: bool) -> tuple[bool, bool]:
-    """(gelb, blau) für den aktuellen Takt: Gelb = WLAN verbunden, Blau blinkt (an, aus, an, …),
-    solange der Simulator läuft."""
-    return wlan, running and tick % 2 == 0
+def desired(wlan: bool, running: bool) -> tuple[bool, bool]:
+    """(gelb, blau): Gelb = WLAN verbunden, Blau leuchtet dauerhaft, solange der Simulator läuft."""
+    return wlan, running
 
 
-def step(controller: LedController, cfg: LedConfig, tick: int, probe_wlan=None, probe_sim=None) -> tuple[bool, bool]:
+def step(controller: LedController, cfg: LedConfig, probe_wlan=None, probe_sim=None) -> tuple[bool, bool]:
     wlan = (probe_wlan or (lambda: wlan_up(cfg.interface)))()
     running = (probe_sim or (lambda: simulator_running(cfg)))()
-    yellow, blue = desired(tick, wlan, running)
+    yellow, blue = desired(wlan, running)
     controller.apply(cfg.wlan_gpio, yellow)
     controller.apply(cfg.service_gpio, blue)
     return yellow, blue
@@ -204,19 +203,17 @@ def main(argv: list[str] | None = None) -> int:
         all_off(controller, cfg)
         return 0
 
-    log.info("Status-LEDs: gelb (WLAN %s) an GPIO %s, blau (Simulator läuft) an GPIO %s, Takt %.1f s",
+    log.info("Status-LEDs: gelb (WLAN %s) an GPIO %s, blau (Simulator läuft) an GPIO %s, Abfrage alle %.1f s",
              cfg.interface, cfg.wlan_gpio, cfg.service_gpio, cfg.interval)
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())
-    tick = 0
     try:
         while not stop.is_set():
             try:
-                step(controller, cfg, tick)
+                step(controller, cfg)
             except subprocess.CalledProcessError as exc:
                 log.warning("pinctrl fehlgeschlagen: %s", (exc.stderr or b"").decode(errors="replace").strip())
-            tick += 1
             stop.wait(cfg.interval)
     finally:
         all_off(controller, cfg)

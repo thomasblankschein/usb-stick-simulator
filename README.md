@@ -210,7 +210,7 @@ rechts rot, grün, gelb, blau (Bohrungen Ø 3 mm, 4 mm Mittenabstand).
 | Rot | Strom | – (direkt an 3,3 V) | Pin 1 (3,3 V) → 470 Ω → LED → GND (Pin 6) |
 | Grün | Zugriff auf die SD-Karte (flackert beim Lesen und Schreiben) | Kernel, Trigger `mmc0` | GPIO27 (Pin 13) → 470 Ω → LED → GND (Pin 14) |
 | Gelb | WLAN verbunden | Dienst `usb-stick-leds` | GPIO17 (Pin 11) → 470 Ω → LED → GND (Pin 9) |
-| Blau | **blinkt** (1 s an, 1 s aus), solange der USB-Stick-Simulator läuft | Dienst `usb-stick-leds` | GPIO22 (Pin 15) → 100 Ω → LED → GND (Pin 20) |
+| Blau | leuchtet dauerhaft, solange der USB-Stick-Simulator läuft | Dienst `usb-stick-leds` | GPIO22 (Pin 15) → 100 Ω → LED → GND (Pin 20) |
 
 #### Verkabelung an der 40-poligen Stiftleiste
 
@@ -292,14 +292,14 @@ entfernt das Skript, weil sie GPIO17 für den Dienst blockieren würde.
 Gelb das WLAN auch anzeigt, wenn der Simulator steht). Er fragt jede Sekunde ab:
 
 - **Gelb:** `/sys/class/net/wlan0/operstate` ist `up` (mit dem Access Point verbunden)
-- **Blau:** `/health` des Simulators antwortet – dann blinkt Blau; hängt oder steht der
-  Simulator, bleibt Blau aus
+- **Blau:** `/health` des Simulators antwortet – dann leuchtet Blau; hängt oder steht der
+  Simulator, geht Blau spätestens nach ein paar Sekunden aus
 
 Geschaltet wird mit `pinctrl` (Raspberry Pi OS ab Bookworm). `install.sh` richtet den Dienst ein
 und startet ihn neu – anders als der Simulator darf er jederzeit neu starten. GPIOs ändern oder
 eine LED weglassen: `USBSTICK_LED_WLAN_GPIO` / `USBSTICK_LED_SERVICE_GPIO` in
 `/etc/usb-stick-simulator.env` (`off` = keine LED; 27 gehört Grün), Schnittstelle:
-`USBSTICK_LED_INTERFACE`, Blinktakt: `USBSTICK_LED_INTERVAL`; danach
+`USBSTICK_LED_INTERFACE`, Abfragetakt: `USBSTICK_LED_INTERVAL`; danach
 `sudo systemctl restart usb-stick-leds`. Log: `journalctl -u usb-stick-leds -f`.
 
 Eine fehlgeschlagene Übernahme zeigen die LEDs nicht an (früher blinkte dafür Grün) – sie steht
@@ -619,7 +619,7 @@ usbstick/
   image.py      FAT32-Image bauen und prüfen (mkfs.vfat, mcopy, mdir), Manifest
   gadget.py     ConfigfsGadget (Kernel, Loop-Gerät, Lesezähler), FakeGadget
   manager.py    Ablauf: Änderungen → Image bauen → auf Leerlauf warten → tauschen
-  leds.py       Status-LEDs (eigener Dienst): gelb = WLAN, blau blinkt = Simulator läuft
+  leds.py       Status-LEDs (eigener Dienst): gelb = WLAN, blau = Simulator läuft
   server.py     HTTP-Server und API (http.server)
   openapi.py    OpenAPI-3.1-Beschreibung der API
   web/index.html  Oberfläche

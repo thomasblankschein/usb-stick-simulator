@@ -32,20 +32,21 @@ class ConfigTest(unittest.TestCase):
 
 class LogicTest(unittest.TestCase):
     def test_desired(self):
-        self.assertEqual([leds.desired(t, True, True) for t in range(4)],
-                         [(True, True), (True, False), (True, True), (True, False)])
-        self.assertEqual([leds.desired(t, False, False) for t in range(2)], [(False, False)] * 2)
+        self.assertEqual(leds.desired(True, True), (True, True))
+        self.assertEqual(leds.desired(True, False), (True, False))
+        self.assertEqual(leds.desired(False, True), (False, True))
+        self.assertEqual(leds.desired(False, False), (False, False))
 
     def test_controller_switches_only_on_change(self):
         backend = leds.NullBackend()
         ctl = leds.LedController(backend)
         cfg = leds.load_config({"USBSTICK_LED_BACKEND": "none"})
-        for tick in range(4):
-            leds.step(ctl, cfg, tick, probe_wlan=lambda: True, probe_sim=lambda: True)
-        self.assertEqual(backend.calls, [(17, True), (22, True), (22, False), (22, True), (22, False)])
-        for tick in range(4, 8):
-            leds.step(ctl, cfg, tick, probe_wlan=lambda: False, probe_sim=lambda: False)
-        self.assertEqual(backend.calls[5:], [(17, False)])  # Blau war schon aus
+        for _ in range(4):  # Blau leuchtet dauerhaft: nur einmal einschalten
+            leds.step(ctl, cfg, probe_wlan=lambda: True, probe_sim=lambda: True)
+        self.assertEqual(backend.calls, [(17, True), (22, True)])
+        for _ in range(4):
+            leds.step(ctl, cfg, probe_wlan=lambda: True, probe_sim=lambda: False)
+        self.assertEqual(backend.calls[2:], [(22, False)])
         leds.all_off(ctl, cfg)
         self.assertEqual(backend.calls[-2:], [(17, False), (22, False)])
 
